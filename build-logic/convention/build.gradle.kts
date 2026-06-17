@@ -23,6 +23,10 @@ gradlePlugin {
             id = "com.roko.convention.android.application.compose"
             implementationClass = "AndroidApplicationComposeConventionPlugin"
         }
+        register("cmpApplication") {
+            id = "com.roko.convention.cmp.application"
+            implementationClass = "CmpApplicationConventionPlugin"
+        }
     }
 
 }
