@@ -27,6 +27,10 @@ gradlePlugin {
             id = "com.roko.convention.cmp.application"
             implementationClass = "CmpApplicationConventionPlugin"
         }
+        register("kmpLibrary") {
+            id = "com.roko.convention.kmp.library"
+            implementationClass = "KmpLibraryConventionPlugin"
+        }
     }
 
 }
