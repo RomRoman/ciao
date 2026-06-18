@@ -56,7 +56,3 @@ kotlin {
         }
     }
 }
-
-dependencies {
-    androidRuntimeClasspath(libs.androidx.compose.ui.tooling)
-}
