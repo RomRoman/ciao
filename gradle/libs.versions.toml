@@ -182,9 +182,9 @@ convention-android-application = { id = "com.roko.convention.android.application
 convention-android-application-compose = { id = "com.roko.convention.android.application.compose", version = "unspecified" }
 convention-cmp-application = { id = "com.roko.convention.cmp.application", version = "unspecified" }
 convention-kmp-library = { id = "com.roko.convention.kmp.library", version = "unspecified" }
-convention-cmp-library = { id = "com.plcoding.convention.cmp.library", version = "unspecified" }
-convention-cmp-feature = { id = "com.plcoding.convention.cmp.feature", version = "unspecified" }
-convention-buildkonfig = { id = "com.plcoding.convention.buildkonfig", version = "unspecified" }
+convention-cmp-library = { id = "com.roko.convention.cmp.library", version = "unspecified" }
+convention-cmp-feature = { id = "com.roko.convention.cmp.feature", version = "unspecified" }
+convention-buildkonfig = { id = "com.roko.convention.buildkonfig", version = "unspecified" }
 convention-room = { id = "com.plcoding.convention.room", version = "unspecified" }
 
 # Android
