@@ -13,16 +13,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import org.jetbrains.compose.resources.painterResource
 
 import ciao.shared.generated.resources.Res
 import ciao.shared.generated.resources.compose_multiplatform
+import com.roko.designsystem.theme.CiaoTheme
+import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
 @Preview
 fun App() {
-    MaterialTheme {
+    CiaoTheme {
         var showContent by remember { mutableStateOf(false) }
         Column(
             modifier = Modifier

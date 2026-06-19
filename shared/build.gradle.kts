@@ -26,9 +26,11 @@ kotlin {
     
     sourceSets {
         androidMain.dependencies {
-            implementation(libs.androidx.compose.ui.tooling.preview)
+            implementation(compose.uiTooling)
         }
         commonMain.dependencies {
+            implementation(compose.components.uiToolingPreview)
+
             implementation(projects.core.data)
             implementation(projects.core.domain)
             implementation(projects.core.designsystem)
