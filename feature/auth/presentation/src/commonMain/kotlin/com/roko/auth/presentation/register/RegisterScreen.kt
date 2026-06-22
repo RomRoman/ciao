@@ -80,8 +80,7 @@ fun RegisterScreen(
                     ?: stringResource(Res.string.username_hint),
                 isError = state.usernameError != null,
                 onFocusChanged = { isFocused ->
-                    if (isFocused)
-                        onAction(RegisterAction.OnInputTextFocusGain(FormField.USERNAME))
+                    onAction(RegisterAction.OnInputTextFocusChanged(FormField.USERNAME, isFocused))
                 }
             )
             Spacer(Modifier.height(16.dp))
@@ -92,8 +91,7 @@ fun RegisterScreen(
                 supportingText = state.emailError?.asString(),
                 isError = state.emailError != null,
                 onFocusChanged = { isFocused ->
-                    if (isFocused)
-                        onAction(RegisterAction.OnInputTextFocusGain(FormField.EMAIL))
+                    onAction(RegisterAction.OnInputTextFocusChanged(FormField.EMAIL, isFocused))
                 }
             )
             Spacer(Modifier.height(16.dp))
@@ -105,8 +103,7 @@ fun RegisterScreen(
                 isPasswordVisible = state.isPasswordVisible,
                 isError = state.passwordError != null,
                 onFocusChanged = { isFocused ->
-                    if (isFocused)
-                        onAction(RegisterAction.OnInputTextFocusGain(FormField.PASSWORD))
+                    onAction(RegisterAction.OnInputTextFocusChanged(FormField.PASSWORD, isFocused))
                 },
                 onToggleVisibilityClick = {
                     onAction(RegisterAction.OnTogglePasswordVisibilityClick)

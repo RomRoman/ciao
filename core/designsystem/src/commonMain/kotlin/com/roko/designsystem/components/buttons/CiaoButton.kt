@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -100,7 +101,7 @@ fun CiaoButton(
     Button(
         onClick = onClick,
         modifier = modifier,
-        enabled = enabled,
+        enabled = enabled && !isLoading,
         shape = RoundedCornerShape(8.dp),
         colors = colors,
         border = border
@@ -109,15 +110,14 @@ fun CiaoButton(
             contentAlignment = Alignment.Center,
             modifier = Modifier.padding(6.dp)
         ) {
-            CircularProgressIndicator(
-                modifier = Modifier
-                    .size(15.dp)
-                    .alpha(
-                        alpha = if (isLoading) 1f else 0f
-                    ),
-                strokeWidth = 1.5.dp,
-                color = Color.Black
-            )
+            if (isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier
+                        .size(15.dp),
+                    strokeWidth = 1.5.dp,
+                    color = LocalContentColor.current
+                )
+            }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(
                     8.dp,
