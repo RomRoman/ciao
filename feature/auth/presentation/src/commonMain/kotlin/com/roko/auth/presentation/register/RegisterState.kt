@@ -22,3 +22,7 @@ data class RegisterState(
     val canRegister: Boolean = false
 
 )
+
+enum class FormField {
+    USERNAME, EMAIL, PASSWORD
+}
