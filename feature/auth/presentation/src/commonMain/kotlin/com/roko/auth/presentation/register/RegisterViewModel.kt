@@ -3,20 +3,34 @@ package com.roko.auth.presentation.register
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ciao.feature.auth.presentation.generated.resources.Res
+import ciao.feature.auth.presentation.generated.resources.error_account_exists
 import ciao.feature.auth.presentation.generated.resources.error_invalid_email
 import ciao.feature.auth.presentation.generated.resources.error_invalid_password
 import ciao.feature.auth.presentation.generated.resources.error_invalid_username
 import com.roko.auth.domain.EmailValidator
+import com.roko.core.domain.auth.AuthService
+import com.roko.core.domain.util.DataError
+import com.roko.core.domain.util.onFailure
+import com.roko.core.domain.util.onSuccess
 import com.roko.core.domain.validation.PasswordValidator
 import com.roko.core.domain.validation.UsernameValidator
 import com.roko.core.presentation.util.UiText
+import com.roko.core.presentation.util.toUiText
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-class RegisterViewModel : ViewModel() {
+class RegisterViewModel(
+    private val authService: AuthService
+) : ViewModel() {
+
+    private val eventChannel = Channel<RegisterEvent>()
+    val events = eventChannel.receiveAsFlow()
 
     private var hasLoadedInitialData = false
 
@@ -37,8 +51,42 @@ class RegisterViewModel : ViewModel() {
     fun onAction(action: RegisterAction) {
         when (action) {
             is RegisterAction.OnInputTextFocusGain -> clearTextFieldError(action.formField)
-            RegisterAction.OnLoginClick -> isFormInputsValid()
+            RegisterAction.OnRegisterClick -> register()
+            RegisterAction.OnTogglePasswordVisibilityClick -> _state.update { it.copy(
+                isPasswordVisible = !it.isPasswordVisible
+            ) }
             else -> Unit
+        }
+    }
+
+    private fun register() {
+        if (!isFormInputsValid()) {
+            return
+        }
+        viewModelScope.launch {
+            _state.update { it.copy(isRegistering = true) }
+
+            val username = state.value.usernameTextState.text.toString()
+            val email = state.value.emailTextState.text.toString()
+            val password = state.value.passwordTextState.text.toString()
+            authService.register(
+                username = username,
+                email = email,
+                password = password
+            )
+            .onSuccess {
+                _state.update { it.copy(isRegistering = false) }
+            }
+            .onFailure { error ->
+                val registrationError = when(error) {
+                    DataError.Remote.CONFLICT -> UiText.Resource(Res.string.error_account_exists)
+                    else -> error.toUiText()
+                }
+                _state.update { it.copy(
+                    isRegistering = false,
+                    registrationError = registrationError
+                ) }
+            }
         }
     }
 

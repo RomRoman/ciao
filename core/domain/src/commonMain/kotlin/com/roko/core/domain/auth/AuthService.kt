@@ -1,0 +1,12 @@
+package com.roko.core.domain.auth
+
+import com.roko.core.domain.util.DataError
+import com.roko.core.domain.util.EmptyResult
+
+interface AuthService {
+    suspend fun register(
+        username: String,
+        email: String,
+        password: String
+    ): EmptyResult<DataError.Remote>
+}

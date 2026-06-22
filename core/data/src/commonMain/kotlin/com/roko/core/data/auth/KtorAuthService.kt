@@ -1,0 +1,28 @@
+package com.roko.core.data.auth
+
+import com.roko.core.data.dto.requests.RegisterRequest
+import com.roko.core.data.networking.post
+import com.roko.core.domain.auth.AuthService
+import com.roko.core.domain.util.DataError
+import com.roko.core.domain.util.EmptyResult
+import io.ktor.client.HttpClient
+
+class KtorAuthService(
+    private val httpClient: HttpClient
+): AuthService {
+
+    override suspend fun register(
+        username: String,
+        email: String,
+        password: String
+    ): EmptyResult<DataError.Remote> {
+        return httpClient.post(
+            route = "/auth/register",
+            body = RegisterRequest(
+                email = email,
+                username = username,
+                password = password
+            )
+        )
+    }
+}
