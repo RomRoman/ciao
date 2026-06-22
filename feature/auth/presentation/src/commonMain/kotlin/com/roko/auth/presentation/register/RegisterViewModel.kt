@@ -1,5 +1,6 @@
 package com.roko.auth.presentation.register
 
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ciao.feature.auth.presentation.generated.resources.Res
@@ -19,6 +20,10 @@ import com.roko.core.presentation.util.toUiText
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -38,7 +43,7 @@ class RegisterViewModel(
     val state = _state
         .onStart {
             if (!hasLoadedInitialData) {
-                /** Load initial data here **/
+//                observeValidationStates()
                 hasLoadedInitialData = true
             }
         }
@@ -47,6 +52,36 @@ class RegisterViewModel(
             started = SharingStarted.WhileSubscribed(5_000L),
             initialValue = RegisterState()
         )
+
+//    private val isUsernameValidFlow = snapshotFlow { state.value.usernameTextState.text.toString() }
+//        .map { username -> UsernameValidator.validate(username) }
+//        .distinctUntilChanged()
+//
+//    private val isEmailValidFlow = snapshotFlow { state.value.emailTextState.text.toString() }
+//        .map { email -> EmailValidator.validate(email) }
+//        .distinctUntilChanged()
+//
+//    private val isPasswordValidFlow = snapshotFlow { state.value.passwordTextState.text.toString() }
+//        .map { password -> PasswordValidator.validate(password).isPasswordValid }
+//        .distinctUntilChanged()
+//
+//    private val isRegistering = state
+//        .map { it.isRegistering }
+//        .distinctUntilChanged()
+//
+//    private fun observeValidationStates() {
+//        combine(
+//            isUsernameValidFlow,
+//            isEmailValidFlow,
+//            isPasswordValidFlow,
+//            isRegistering
+//        ) { isEmailValid, isUsernameValid, isPasswordValid, isRegistering ->
+//            val allFieldsValid = isEmailValid && isUsernameValid && isPasswordValid
+//            _state.update { it.copy(
+//                canRegister = !isRegistering && allFieldsValid
+//            ) }
+//        }.launchIn(viewModelScope)
+//    }
 
     fun onAction(action: RegisterAction) {
         when (action) {
