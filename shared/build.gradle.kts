@@ -52,6 +52,7 @@ kotlin {
             implementation(libs.jetbrains.compose.viewmodel)
             implementation(libs.jetbrains.lifecycle.compose)
             implementation(libs.koin.core)
+            implementation(libs.jetbrains.compose.navigation)
         }
 
         iosMain.dependencies {

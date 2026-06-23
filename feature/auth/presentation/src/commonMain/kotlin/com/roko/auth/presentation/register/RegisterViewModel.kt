@@ -119,7 +119,10 @@ class RegisterViewModel(
             return
         }
         viewModelScope.launch {
-            _state.update { it.copy(isRegistering = true) }
+            _state.update { it.copy(
+                isRegistering = true,
+                registrationError = null
+            ) }
 
             val username = usernameFieldState.text.toString()
             val email = emailFieldState.text.toString()
@@ -131,6 +134,9 @@ class RegisterViewModel(
             )
             .onSuccess {
                 _state.update { it.copy(isRegistering = false) }
+                eventChannel.send(
+                    RegisterEvent.Success(email)
+                )
             }
             .onFailure { error ->
                 val registrationError = when(error) {

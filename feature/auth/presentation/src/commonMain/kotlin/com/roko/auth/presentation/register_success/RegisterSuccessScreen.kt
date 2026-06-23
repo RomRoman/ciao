@@ -1,19 +1,15 @@
 package com.roko.auth.presentation.register_success
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import ciao.feature.auth.presentation.generated.resources.Res
 import ciao.feature.auth.presentation.generated.resources.account_successfully_created
 import ciao.feature.auth.presentation.generated.resources.login
 import ciao.feature.auth.presentation.generated.resources.resend_verification_email
 import ciao.feature.auth.presentation.generated.resources.verification_email_sent_to_x
-import ciao.feature.auth.presentation.generated.resources.welcome_to_ciao
-import com.roko.designsystem.components.brand.CiaoBrandLogo
 import com.roko.designsystem.components.brand.CiaoSuccessImage
 import com.roko.designsystem.components.buttons.CiaoButton
 import com.roko.designsystem.components.buttons.CiaoButtonStyle
@@ -21,12 +17,12 @@ import com.roko.designsystem.components.layouts.CiaoAdaptiveResultLayout
 import com.roko.designsystem.components.layouts.CiaoSimpleSuccessLayout
 import com.roko.designsystem.theme.CiaoTheme
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.vectorResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun RegisterSuccessRoot(
-    viewModel: RegisterSuccessViewModel = viewModel()
+    viewModel: RegisterSuccessViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
