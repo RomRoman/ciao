@@ -3,6 +3,7 @@ package com.roko.auth.presentation.register
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -52,6 +53,9 @@ fun RegisterRoot(
     }
 
     RegisterScreen(
+        usernameFieldState = viewModel.usernameFieldState,
+        emailFieldState = viewModel.emailFieldState,
+        passwordFieldState = viewModel.passwordFieldState,
         state = state,
         onAction = viewModel::onAction,
         snackbarHostState = snackbarHostState
@@ -60,6 +64,9 @@ fun RegisterRoot(
 
 @Composable
 fun RegisterScreen(
+    usernameFieldState: TextFieldState,
+    emailFieldState: TextFieldState,
+    passwordFieldState: TextFieldState,
     state: RegisterState,
     onAction: (RegisterAction) -> Unit,
     snackbarHostState: SnackbarHostState
@@ -73,7 +80,7 @@ fun RegisterScreen(
             logo = { CiaoBrandLogo() },
         ) {
             CiaoTextField(
-                state = state.usernameTextState,
+                state = usernameFieldState,
                 title = stringResource(Res.string.username),
                 placeholder = stringResource(Res.string.username_placeholder),
                 supportingText = state.usernameError?.asString()
@@ -85,7 +92,7 @@ fun RegisterScreen(
             )
             Spacer(Modifier.height(16.dp))
             CiaoTextField(
-                state = state.emailTextState,
+                state = emailFieldState,
                 title = stringResource(Res.string.email),
                 placeholder = stringResource(Res.string.email_placeholder),
                 supportingText = state.emailError?.asString(),
@@ -96,7 +103,7 @@ fun RegisterScreen(
             )
             Spacer(Modifier.height(16.dp))
             CiaoPasswordTextField(
-                state = state.passwordTextState,
+                state = passwordFieldState,
                 title = stringResource(Res.string.password),
                 supportingText = state.passwordError?.asString()
                     ?: stringResource(Res.string.password_hint),
@@ -139,6 +146,9 @@ fun RegisterScreen(
 private fun Preview() {
     CiaoTheme {
         RegisterScreen(
+            usernameFieldState = TextFieldState(),
+            emailFieldState = TextFieldState(),
+            passwordFieldState = TextFieldState(),
             state = RegisterState(),
             onAction = {},
             snackbarHostState = remember { SnackbarHostState() }

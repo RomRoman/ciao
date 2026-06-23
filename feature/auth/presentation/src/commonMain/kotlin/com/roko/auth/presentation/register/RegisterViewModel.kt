@@ -1,5 +1,6 @@
 package com.roko.auth.presentation.register
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -24,7 +25,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -40,6 +40,9 @@ class RegisterViewModel(
 
     private var hasLoadedInitialData = false
 
+    val usernameFieldState = TextFieldState()
+    val emailFieldState = TextFieldState()
+    val passwordFieldState = TextFieldState()
     private val _state = MutableStateFlow(RegisterState())
     val state = _state
         .onStart {
@@ -54,41 +57,31 @@ class RegisterViewModel(
             initialValue = RegisterState()
         )
 
-    private val isUsernameValidFlow = snapshotFlow { state.value.usernameTextState.text.toString() }
-        .map { username -> UsernameValidator.validate(username) }
-        .onEach { isValid ->
-            _state.update { it.copy(
-                isUsernameValid = isValid
-            ) }
-        }
+    private val usernameValidityFlow = snapshotFlow { usernameFieldState.text.toString() }
+        .map(UsernameValidator::validate)
         .distinctUntilChanged()
 
-    private val isEmailValidFlow = snapshotFlow { state.value.emailTextState.text.toString() }
-        .map { email -> EmailValidator.validate(email) }
-        .onEach { isValid ->
-            _state.update { it.copy(
-                isEmailValid = isValid
-            ) }
-        }
+    private val emailValidityFlow = snapshotFlow { emailFieldState.text.toString() }
+        .map(EmailValidator::validate)
         .distinctUntilChanged()
 
-    private val isPasswordValidFlow = snapshotFlow { state.value.passwordTextState.text.toString() }
-        .map { password -> PasswordValidator.validate(password).isPasswordValid }
-        .onEach { isValid ->
-            _state.update { it.copy(
-                isPasswordValid = isValid
-            ) }
-        }
+
+    private val passwordValidityFlow = snapshotFlow { passwordFieldState.text.toString() }
+        .map(PasswordValidator::validate)
+        .map { it.isPasswordValid }
         .distinctUntilChanged()
 
     private fun observeValidationStates() {
         combine(
-            isUsernameValidFlow,
-            isEmailValidFlow,
-            isPasswordValidFlow,
-        ) { isEmailValid, isUsernameValid, isPasswordValid ->
+            usernameValidityFlow,
+            emailValidityFlow,
+            passwordValidityFlow,
+        ) { isUsernameValid, isEmailValid, isPasswordValid ->
             _state.update { it.copy(
-                canRegister = isEmailValid && isUsernameValid && isPasswordValid
+                isUsernameValid = isUsernameValid,
+                isEmailValid = isEmailValid,
+                isPasswordValid = isPasswordValid,
+                canRegister = isUsernameValid && isEmailValid && isPasswordValid
             ) }
         }.launchIn(viewModelScope)
     }
@@ -108,42 +101,16 @@ class RegisterViewModel(
         formField: FormField,
         isFocused: Boolean
     ) {
-        if (isFocused) {
-            when (formField) {
-                FormField.USERNAME -> _state.update { it.copy(usernameError = null) }
-                FormField.EMAIL -> _state.update { it.copy(emailError = null) }
-                FormField.PASSWORD -> _state.update { it.copy(passwordError = null) }
+        _state.update { currentState ->
+            val errorText = if (isFocused) {
+                null
+            } else {
+                getValidationErrorTextOf(field = formField, screenState = currentState)
             }
-        } else {
-            when (formField) {
-                FormField.USERNAME -> {
-                    if (state.value.usernameTextState.text.toString().isEmpty()) return
-                    if (!state.value.isUsernameValid) {
-                        _state.update {
-                            it.copy(
-                                usernameError = UiText.Resource(Res.string.error_invalid_username)
-                            )
-                        }
-                    }
-                }
-                FormField.EMAIL -> {
-                    if (state.value.emailTextState.text.toString().isEmpty()) return
-                    if (!state.value.isEmailValid) {
-                        _state.update { it.copy(
-                            emailError = UiText.Resource(Res.string.error_invalid_email)
-                        ) }
-                    }
-                }
-                FormField.PASSWORD -> {
-                    if (state.value.passwordTextState.text.toString().isEmpty()) return
-                    if (!state.value.isPasswordValid) {
-                        _state.update { it.copy(
-                            passwordError = UiText.Resource(Res.string.error_invalid_password)
-                        ) }
-                    }
-                }
-            }
-
+            currentState.copyWithFieldErrorText(
+                field = formField,
+                errorText = errorText
+            )
         }
     }
 
@@ -154,9 +121,9 @@ class RegisterViewModel(
         viewModelScope.launch {
             _state.update { it.copy(isRegistering = true) }
 
-            val username = state.value.usernameTextState.text.toString()
-            val email = state.value.emailTextState.text.toString()
-            val password = state.value.passwordTextState.text.toString()
+            val username = usernameFieldState.text.toString()
+            val email = emailFieldState.text.toString()
+            val password = passwordFieldState.text.toString()
             authService.register(
                 username = username,
                 email = email,
@@ -187,5 +154,49 @@ class RegisterViewModel(
                 isEmailValid &&
                 isPasswordValid
     }
+
+    private fun RegisterState.copyWithFieldErrorText(
+        field: FormField,
+        errorText: UiText?
+    ): RegisterState = when (field) {
+            FormField.USERNAME -> copy(usernameError = errorText)
+            FormField.EMAIL -> copy(emailError = errorText)
+            FormField.PASSWORD -> copy(passwordError = errorText)
+    }
+
+    private fun getValidationErrorTextOf(
+        field: FormField,
+        screenState: RegisterState
+    ): UiText? = when(field) {
+            FormField.USERNAME -> {
+                deriveErrorText(
+                    value = usernameFieldState.text.toString(),
+                    isValid = screenState.isUsernameValid,
+                    errorText = UiText.Resource(Res.string.error_invalid_username)
+                )
+            }
+            FormField.EMAIL -> {
+                deriveErrorText(
+                    value = emailFieldState.text.toString(),
+                    isValid = screenState.isEmailValid,
+                    errorText = UiText.Resource(Res.string.error_invalid_email)
+                )
+            }
+            FormField.PASSWORD -> {
+                deriveErrorText(
+                    value = passwordFieldState.text.toString(),
+                    isValid = screenState.isPasswordValid,
+                    errorText = UiText.Resource(Res.string.error_invalid_password)
+                )
+            }
+    }
+
+    private fun deriveErrorText(
+        value: String,
+        isValid: Boolean,
+        errorText: UiText
+    ): UiText? = if (value.isEmpty() || isValid) {
+        null
+    } else errorText
 
 }
