@@ -19,11 +19,10 @@ fun Project.pathToResourcePrefix(): String = path
     .lowercase()
     .drop(1) + "_"
 
-fun Project.pathToFrameworkName(): String {
-  val parts = path.split(":", "-", "_", " ")
-    return parts.joinToString("") { part ->
+fun Project.pathToFrameworkName(): String = path
+      .split(":", "-", "_", " ")
+      .joinToString("") { part ->
         part.capitalizeFirstChar()
     } + "Kit"
-}
  
  

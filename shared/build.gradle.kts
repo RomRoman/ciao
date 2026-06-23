@@ -26,10 +26,10 @@ kotlin {
     
     sourceSets {
         androidMain.dependencies {
-            implementation(compose.uiTooling)
+            implementation(libs.jetbrains.compose.ui.tooling)
         }
         commonMain.dependencies {
-            implementation(compose.components.uiToolingPreview)
+            implementation(libs.jetbrains.compose.components.ui.tooling.preview)
 
             implementation(projects.core.data)
             implementation(projects.core.domain)
@@ -48,7 +48,7 @@ kotlin {
             implementation(libs.jetbrains.compose.foundation)
             implementation(libs.jetbrains.compose.material3)
             implementation(libs.jetbrains.compose.ui)
-            implementation(compose.components.resources)
+            implementation(libs.jetbrains.compose.components.resources)
             implementation(libs.jetbrains.compose.viewmodel)
             implementation(libs.jetbrains.lifecycle.compose)
             implementation(libs.koin.core)
