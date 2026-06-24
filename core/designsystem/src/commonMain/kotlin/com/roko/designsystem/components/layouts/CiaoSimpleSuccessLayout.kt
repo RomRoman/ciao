@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.roko.core.presentation.util.UiText
 import com.roko.designsystem.components.brand.CiaoSuccessImage
 import com.roko.designsystem.components.buttons.CiaoButton
 import com.roko.designsystem.components.buttons.CiaoButtonStyle
@@ -30,6 +31,7 @@ fun CiaoSimpleSuccessLayout(
     primaryButton: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     secondaryButton: @Composable (() -> Unit)? = null,
+    secondaryError: String? = null,
 ) {
     Column(
         modifier = modifier
@@ -63,6 +65,16 @@ fun CiaoSimpleSuccessLayout(
 
             if (secondaryButton != null) {
                 secondaryButton()
+                if (secondaryError != null) {
+                    Text(
+                        text = secondaryError,
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
             }
         }
     }
@@ -97,7 +109,8 @@ fun CiaoSimpleSuccessLayoutLightPreview() {
                         modifier = Modifier
                             .fillMaxWidth()
                     )
-                }
+                },
+                secondaryError = "Error while resending an email"
             )
         }
     }
@@ -132,7 +145,8 @@ fun CiaoSimpleSuccessLayoutDarkPreview() {
                         modifier = Modifier
                             .fillMaxWidth()
                     )
-                }
+                },
+                secondaryError = "Error while resending an email"
             )
         }
     }
