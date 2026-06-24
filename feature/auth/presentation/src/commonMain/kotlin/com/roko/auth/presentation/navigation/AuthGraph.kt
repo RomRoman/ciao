@@ -6,6 +6,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import androidx.navigation.navigation
 import com.roko.auth.presentation.email_verification.EmailVerificationRoot
+import com.roko.auth.presentation.login.LoginRoot
 import com.roko.auth.presentation.register.RegisterRoot
 import com.roko.auth.presentation.register_success.RegisterSuccessRoot
 
@@ -16,6 +17,20 @@ fun NavGraphBuilder.authGraph(
     navigation<AuthGraphRoutes.Graph>(
         startDestination = AuthGraphRoutes.Register
     ) {
+
+        composable<AuthGraphRoutes.Login> {
+            LoginRoot(
+                onLoginSuccess = {
+
+                },
+                onForgotPasswordClick = {
+
+                },
+                onCreateAccountClick = {
+
+                }
+            )
+        }
 
         composable<AuthGraphRoutes.Register> {
             RegisterRoot(
