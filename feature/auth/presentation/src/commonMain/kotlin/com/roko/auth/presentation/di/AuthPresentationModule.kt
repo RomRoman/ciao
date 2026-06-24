@@ -1,5 +1,6 @@
 package com.roko.auth.presentation.di
 
+import com.roko.auth.presentation.email_verification.EmailVerificationViewModel
 import com.roko.auth.presentation.register.RegisterViewModel
 import com.roko.auth.presentation.register_success.RegisterSuccessViewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -9,6 +10,7 @@ val authPresentationModule = module {
 
     viewModelOf(::RegisterViewModel)
     viewModelOf(::RegisterSuccessViewModel)
+    viewModelOf(::EmailVerificationViewModel)
 
 }
  

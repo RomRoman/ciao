@@ -42,7 +42,7 @@ suspend inline fun <reified Request, reified Response: Any> HttpClient.post(
 suspend inline fun <reified Response: Any> HttpClient.get(
     route: String,
     queryParams: Map<String, Any> = mapOf(),
-    crossinline builder: HttpRequestBuilder.() -> Unit
+    crossinline builder: HttpRequestBuilder.() -> Unit = {}
 ): Result<Response, DataError.Remote> {
     return safeCall {
         get {
@@ -58,7 +58,7 @@ suspend inline fun <reified Response: Any> HttpClient.get(
 suspend inline fun <reified Response: Any> HttpClient.delete(
     route: String,
     queryParams: Map<String, Any> = mapOf(),
-    crossinline builder: HttpRequestBuilder.() -> Unit
+    crossinline builder: HttpRequestBuilder.() -> Unit = {}
 ): Result<Response, DataError.Remote> {
     return safeCall {
         delete {
@@ -75,7 +75,7 @@ suspend inline fun <reified Request, reified Response: Any> HttpClient.put(
     route: String,
     queryParams: Map<String, Any> = mapOf(),
     body: Request,
-    crossinline builder: HttpRequestBuilder.() -> Unit
+    crossinline builder: HttpRequestBuilder.() -> Unit = {}
 ): Result<Response, DataError.Remote> {
     return safeCall {
         put {

@@ -2,6 +2,7 @@ package com.roko.core.data.auth
 
 import com.roko.core.data.dto.requests.EmailRequest
 import com.roko.core.data.dto.requests.RegisterRequest
+import com.roko.core.data.networking.get
 import com.roko.core.data.networking.post
 import com.roko.core.domain.auth.AuthService
 import com.roko.core.domain.util.DataError
@@ -31,6 +32,13 @@ class KtorAuthService(
         return httpClient.post(
             route = "/auth/resend-verification",
             body = EmailRequest(email)
+        )
+    }
+
+    override suspend fun verifyEmail(token: String): EmptyResult<DataError.Remote> {
+        return  httpClient.get(
+            route = "/auth/verify",
+            queryParams = mapOf("token" to token)
         )
     }
 }
