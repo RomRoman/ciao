@@ -2,6 +2,7 @@ package com.roko.designsystem.components.layouts
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.roko.core.presentation.util.UiText
 import com.roko.designsystem.components.brand.CiaoSuccessImage
 import com.roko.designsystem.components.buttons.CiaoButton
 import com.roko.designsystem.components.buttons.CiaoButtonStyle
@@ -24,10 +24,10 @@ import com.roko.designsystem.theme.extended
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
-fun CiaoSimpleSuccessLayout(
+fun CiaoSimpleResultLayout(
     title: String,
     description: String,
-    icon: @Composable () -> Unit,
+    icon: @Composable ColumnScope.() -> Unit,
     primaryButton: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     secondaryButton: @Composable (() -> Unit)? = null,
@@ -87,7 +87,7 @@ fun CiaoSimpleSuccessLayoutLightPreview() {
         darkTheme = false
     ) {
         Surface {
-            CiaoSimpleSuccessLayout(
+            CiaoSimpleResultLayout(
                 title = "Hello Success!",
                 description = "Something about success operation",
                 icon = {
@@ -123,7 +123,7 @@ fun CiaoSimpleSuccessLayoutDarkPreview() {
         darkTheme = true
     ) {
         Surface {
-            CiaoSimpleSuccessLayout(
+            CiaoSimpleResultLayout(
                 title = "Hello Success!",
                 description = "Something about success operation",
                 icon = {

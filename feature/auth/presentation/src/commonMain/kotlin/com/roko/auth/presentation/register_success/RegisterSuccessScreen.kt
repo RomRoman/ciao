@@ -1,7 +1,6 @@
 package com.roko.auth.presentation.register_success
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,7 +18,7 @@ import com.roko.designsystem.components.brand.CiaoSuccessImage
 import com.roko.designsystem.components.buttons.CiaoButton
 import com.roko.designsystem.components.buttons.CiaoButtonStyle
 import com.roko.designsystem.components.layouts.CiaoAdaptiveResultLayout
-import com.roko.designsystem.components.layouts.CiaoSimpleSuccessLayout
+import com.roko.designsystem.components.layouts.CiaoSimpleResultLayout
 import com.roko.designsystem.components.layouts.CiaoSnackbarScaffold
 import com.roko.designsystem.theme.CiaoTheme
 import org.jetbrains.compose.resources.getString
@@ -63,7 +62,7 @@ fun RegisterSuccessScreen(
         snackbarHostState = snackbarHostState
     ) {
         CiaoAdaptiveResultLayout {
-            CiaoSimpleSuccessLayout(
+            CiaoSimpleResultLayout(
                 title = stringResource(Res.string.resent_verification_email),
                 description = stringResource(
                     Res.string.verification_email_sent_to_x,
