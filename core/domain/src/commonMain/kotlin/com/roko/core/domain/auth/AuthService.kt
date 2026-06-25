@@ -2,8 +2,15 @@ package com.roko.core.domain.auth
 
 import com.roko.core.domain.util.DataError
 import com.roko.core.domain.util.EmptyResult
+import com.roko.core.domain.util.Result
 
 interface AuthService {
+
+    suspend fun login(
+        email: String,
+        password: String
+    ): Result<AuthInfo, DataError.Remote>
+
     suspend fun register(
         username: String,
         email: String,

@@ -25,6 +25,7 @@ import ciao.feature.auth.presentation.generated.resources.forgot_password
 import ciao.feature.auth.presentation.generated.resources.login
 import ciao.feature.auth.presentation.generated.resources.password
 import ciao.feature.auth.presentation.generated.resources.welcome_to_back
+import com.roko.core.presentation.util.ObserveAsEvents
 import com.roko.designsystem.components.brand.CiaoBrandLogo
 import com.roko.designsystem.components.buttons.CiaoButton
 import com.roko.designsystem.components.buttons.CiaoButtonStyle
@@ -45,6 +46,12 @@ fun LoginRoot(
     onCreateAccountClick: () -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    ObserveAsEvents(viewModel.events) { event ->
+        when(event) {
+            LoginEvent.Success -> onLoginSuccess()
+        }
+    }
 
     LoginScreen(
         emailTextFieldState = viewModel.emailTextFieldState,

@@ -1,17 +1,38 @@
 package com.roko.core.data.auth
 
+import com.roko.core.data.dto.AuthInfoSerializable
 import com.roko.core.data.dto.requests.EmailRequest
+import com.roko.core.data.dto.requests.LoginRequest
 import com.roko.core.data.dto.requests.RegisterRequest
+import com.roko.core.data.mappers.toDomain
 import com.roko.core.data.networking.get
 import com.roko.core.data.networking.post
+import com.roko.core.domain.auth.AuthInfo
 import com.roko.core.domain.auth.AuthService
 import com.roko.core.domain.util.DataError
 import com.roko.core.domain.util.EmptyResult
+import com.roko.core.domain.util.Result
+import com.roko.core.domain.util.map
 import io.ktor.client.HttpClient
 
 class KtorAuthService(
     private val httpClient: HttpClient
 ): AuthService {
+
+    override suspend fun login(
+        email: String,
+        password: String
+    ): Result<AuthInfo, DataError.Remote> {
+        return httpClient.post<LoginRequest, AuthInfoSerializable>(
+            route = "/auth/login",
+            body = LoginRequest(
+                email = email,
+                password = password
+            )
+        ).map { authInfoSerializable ->
+            authInfoSerializable.toDomain()
+        }
+    }
 
     override suspend fun register(
         username: String,
