@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,6 +29,7 @@ import com.roko.designsystem.components.brand.CiaoBrandLogo
 import com.roko.designsystem.components.buttons.CiaoButton
 import com.roko.designsystem.components.buttons.CiaoButtonStyle
 import com.roko.designsystem.components.layouts.CiaoAdaptiveFormLayout
+import com.roko.designsystem.components.layouts.CiaoScaffold
 import com.roko.designsystem.components.textfields.CiaoPasswordTextField
 import com.roko.designsystem.components.textfields.CiaoTextField
 import com.roko.designsystem.theme.CiaoTheme
@@ -66,61 +68,65 @@ fun LoginScreen(
     state: LoginState,
     onAction: (LoginAction) -> Unit,
 ) {
-    CiaoAdaptiveFormLayout(
-        headerText = stringResource(Res.string.welcome_to_back),
-        errorText = state.error?.asString(),
-        logo = {
-            CiaoBrandLogo()
-        },
-        modifier = Modifier.fillMaxSize()
+    CiaoScaffold(
+        snackbarHostState = remember { SnackbarHostState() }
     ) {
-        CiaoTextField(
-            state = emailTextFieldState,
-            title = stringResource(Res.string.email),
-            placeholder = stringResource(Res.string.email_placeholder),
-            keyboardType = KeyboardType.Email,
-            modifier = Modifier
-                .fillMaxWidth()
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        CiaoPasswordTextField(
-            state = passwordTextFieldState,
-            title = stringResource(Res.string.password),
-            isPasswordVisible = state.isPasswordVisible,
-            onToggleVisibilityClick = {
-                onAction(LoginAction.OnTogglePasswordVisibility)
+        CiaoAdaptiveFormLayout(
+            headerText = stringResource(Res.string.welcome_to_back),
+            errorText = state.error?.asString(),
+            logo = {
+                CiaoBrandLogo()
             },
-            modifier = Modifier
-                .fillMaxWidth()
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = stringResource(Res.string.forgot_password),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.tertiary,
-            modifier = Modifier
-                .align(Alignment.End)
-                .clickable {
-                    onAction(LoginAction.OnForgotPasswordClick)
-                }
-        )
+        modifier = Modifier.fillMaxSize()
+        ) {
+            CiaoTextField(
+                state = emailTextFieldState,
+                title = stringResource(Res.string.email),
+                placeholder = stringResource(Res.string.email_placeholder),
+                keyboardType = KeyboardType.Email,
+                modifier = Modifier
+                    .fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            CiaoPasswordTextField(
+                state = passwordTextFieldState,
+                title = stringResource(Res.string.password),
+                isPasswordVisible = state.isPasswordVisible,
+                onToggleVisibilityClick = {
+                    onAction(LoginAction.OnTogglePasswordVisibility)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = stringResource(Res.string.forgot_password),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.tertiary,
+                modifier = Modifier
+                    .align(Alignment.End)
+                    .clickable {
+                        onAction(LoginAction.OnForgotPasswordClick)
+                    }
+            )
 
-        Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
-        CiaoButton(
-            text = stringResource(Res.string.login),
-            onClick = { onAction(LoginAction.OnLoginClick) },
-            enabled = state.canLogin,
-            isLoading = state.isLoggingIn,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        CiaoButton(
-            text = stringResource(Res.string.create_account),
-            onClick = { onAction(LoginAction.OnLoginClick) },
-            style = CiaoButtonStyle.SECONDARY,
-            modifier = Modifier.fillMaxWidth(),
-        )
+            CiaoButton(
+                text = stringResource(Res.string.login),
+                onClick = { onAction(LoginAction.OnLoginClick) },
+                enabled = state.canLogin,
+                isLoading = state.isLoggingIn,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            CiaoButton(
+                text = stringResource(Res.string.create_account),
+                onClick = { onAction(LoginAction.OnSignUpClick) },
+                style = CiaoButtonStyle.SECONDARY,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 
 }

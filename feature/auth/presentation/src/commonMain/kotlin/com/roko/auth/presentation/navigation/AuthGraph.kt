@@ -15,25 +15,35 @@ fun NavGraphBuilder.authGraph(
     onLoginSuccess: () -> Unit
 ) {
     navigation<AuthGraphRoutes.Graph>(
-        startDestination = AuthGraphRoutes.Register
+        startDestination = AuthGraphRoutes.Login
     ) {
 
         composable<AuthGraphRoutes.Login> {
             LoginRoot(
-                onLoginSuccess = {
-
-                },
+                onLoginSuccess = onLoginSuccess,
                 onForgotPasswordClick = {
-
+                    navController.navigate(AuthGraphRoutes.ForgotPassword)
                 },
                 onCreateAccountClick = {
-
+                    navController.navigate(AuthGraphRoutes.Register) {
+                        restoreState = true
+                    }
                 }
             )
         }
 
         composable<AuthGraphRoutes.Register> {
             RegisterRoot(
+                onLoginClick = {
+                    navController.navigate(AuthGraphRoutes.Login) {
+                        popUpTo(AuthGraphRoutes.Register) {
+                            inclusive = true
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
                 onRegisterSuccess = { givenEmail ->
                     navController.navigate(AuthGraphRoutes.RegisterSuccess(email = givenEmail))
                 }

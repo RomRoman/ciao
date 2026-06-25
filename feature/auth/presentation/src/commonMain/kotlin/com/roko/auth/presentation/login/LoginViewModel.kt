@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 
 class LoginViewModel : ViewModel() {
 
@@ -30,7 +31,15 @@ class LoginViewModel : ViewModel() {
 
     fun onAction(action: LoginAction) {
         when (action) {
-            else -> TODO("Handle actions")
+            LoginAction.OnLoginClick -> {
+                TODO("Implement API call Login")
+            }
+            LoginAction.OnTogglePasswordVisibility -> {
+                _state.update { it.copy(
+                    isPasswordVisible = !it.isPasswordVisible
+                ) }
+            }
+            else -> Unit
         }
     }
 

@@ -27,7 +27,7 @@ import com.roko.designsystem.components.brand.CiaoBrandLogo
 import com.roko.designsystem.components.buttons.CiaoButton
 import com.roko.designsystem.components.buttons.CiaoButtonStyle
 import com.roko.designsystem.components.layouts.CiaoAdaptiveFormLayout
-import com.roko.designsystem.components.layouts.CiaoSnackbarScaffold
+import com.roko.designsystem.components.layouts.CiaoScaffold
 import com.roko.designsystem.components.textfields.CiaoPasswordTextField
 import com.roko.designsystem.components.textfields.CiaoTextField
 import com.roko.designsystem.theme.CiaoTheme
@@ -38,11 +38,10 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun RegisterRoot(
     viewModel: RegisterViewModel = koinViewModel(),
+    onLoginClick: () -> Unit,
     onRegisterSuccess: (String) -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-
-    val snackbarHostState = remember { SnackbarHostState() }
 
     ObserveAsEvents(viewModel.events) { event ->
         when(event) {
@@ -57,8 +56,13 @@ fun RegisterRoot(
         emailFieldState = viewModel.emailFieldState,
         passwordFieldState = viewModel.passwordFieldState,
         state = state,
-        onAction = viewModel::onAction,
-        snackbarHostState = snackbarHostState
+        onAction = { action ->
+            when(action) {
+                RegisterAction.OnLoginClick -> onLoginClick()
+                else -> Unit
+            }
+            viewModel.onAction(action)
+        }
     )
 }
 
@@ -69,11 +73,8 @@ fun RegisterScreen(
     passwordFieldState: TextFieldState,
     state: RegisterState,
     onAction: (RegisterAction) -> Unit,
-    snackbarHostState: SnackbarHostState
 ) {
-    CiaoSnackbarScaffold(
-        snackbarHostState = snackbarHostState
-    ) {
+    CiaoScaffold {
         CiaoAdaptiveFormLayout(
             headerText = stringResource(Res.string.welcome_to_ciao),
             errorText = state.registrationError?.asString(),
@@ -151,7 +152,6 @@ private fun Preview() {
             passwordFieldState = TextFieldState(),
             state = RegisterState(),
             onAction = {},
-            snackbarHostState = remember { SnackbarHostState() }
         )
     }
 }

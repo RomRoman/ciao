@@ -19,7 +19,7 @@ import com.roko.designsystem.components.buttons.CiaoButton
 import com.roko.designsystem.components.buttons.CiaoButtonStyle
 import com.roko.designsystem.components.layouts.CiaoAdaptiveResultLayout
 import com.roko.designsystem.components.layouts.CiaoSimpleResultLayout
-import com.roko.designsystem.components.layouts.CiaoSnackbarScaffold
+import com.roko.designsystem.components.layouts.CiaoScaffold
 import com.roko.designsystem.theme.CiaoTheme
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -58,7 +58,7 @@ fun RegisterSuccessScreen(
     snackbarHostState: SnackbarHostState,
     onAction: (RegisterSuccessAction) -> Unit,
 ) {
-    CiaoSnackbarScaffold(
+    CiaoScaffold(
         snackbarHostState = snackbarHostState
     ) {
         CiaoAdaptiveResultLayout {
