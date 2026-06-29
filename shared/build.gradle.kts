@@ -27,6 +27,7 @@ kotlin {
     sourceSets {
         androidMain.dependencies {
             implementation(libs.jetbrains.compose.ui.tooling)
+            implementation(libs.core.splashscreen)
         }
         commonMain.dependencies {
             implementation(libs.jetbrains.compose.components.ui.tooling.preview)
