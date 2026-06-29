@@ -21,7 +21,7 @@ val coreDataModule = module {
     single<CiaoLogger> { KermitLogger }
 
     single {
-        HttpClientFactory(get()).create(get())
+        HttpClientFactory(get(), get()).create(get())
     }
 
     singleOf(::KtorAuthService) bind AuthService::class
