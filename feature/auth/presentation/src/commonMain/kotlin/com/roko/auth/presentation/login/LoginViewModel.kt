@@ -9,6 +9,7 @@ import ciao.feature.auth.presentation.generated.resources.error_email_not_verifi
 import ciao.feature.auth.presentation.generated.resources.error_invalid_credentials
 import com.roko.auth.domain.EmailValidator
 import com.roko.core.domain.auth.AuthService
+import com.roko.core.domain.auth.SessionStorage
 import com.roko.core.domain.util.DataError
 import com.roko.core.domain.util.onFailure
 import com.roko.core.domain.util.onSuccess
@@ -28,7 +29,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class LoginViewModel(
-    private val authService: AuthService
+    private val authService: AuthService,
+    private val sessionStorage: SessionStorage
 ) : ViewModel() {
 
     private var hasLoadedInitialData = false
@@ -89,7 +91,8 @@ class LoginViewModel(
 
         viewModelScope.launch {
             _state.update { it.copy(
-                isLoggingIn = true
+                isLoggingIn = true,
+                error = null
             ) }
 
             val email = emailTextFieldState.text.toString()
@@ -101,6 +104,7 @@ class LoginViewModel(
                     password = password
                 )
                 .onSuccess { authInfo ->
+                    sessionStorage.set(authInfo)
                     _state.update { it.copy(
                         isLoggingIn = false
                     ) }
