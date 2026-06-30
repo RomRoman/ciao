@@ -2,11 +2,15 @@
 <resources>
     <string name="welcome_to_ciao">Welcome to Ciao!</string>
     <string name="welcome_to_back">Welcome back!</string>
+    <string name="forgot_password">Forgot password?</string>
     <string name="account_successfully_created">Ciao account successfully created!</string>
     <string name="verification_email_sent_to_x">We've sent a verification email to %1$s</string>
     <string name="resend_verification_email">Resend verification email</string>
     <string name="resent_verification_email">Successfully resent verification email</string>
     <string name="verifying_account">Verifying account...</string>
+    <string name="forgot_password_email_sent_successfully">
+        We've successfully sent you an email with a link to reset your password
+    </string>
     <string name="email_verified_successfully">Email verified successfully</string>
     <string name="email_verification_fail">Email verification failed</string>
     <string name="email_verified_successfully_description">
@@ -22,9 +26,9 @@
     <string name="username_placeholder">Enter username</string>
     <string name="email_placeholder">Enter email</string>
     <string name="login">Log In</string>
-    <string name="forgot_password">Forgot password?</string>
     <string name="create_account">Create account</string>
     <string name="close">Close</string>
+    <string name="submit">Submit</string>
     <string name="username_hint">Use between 3 and 20 characters for your username</string>
     <string name="password_hint">Use 9+ characters, at least one digit and one uppercase letter</string>
     <string name="error_account_exists">An account with that email or username already exists</string>

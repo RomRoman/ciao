@@ -1,6 +1,7 @@
 package com.roko.auth.presentation.di
 
 import com.roko.auth.presentation.email_verification.EmailVerificationViewModel
+import com.roko.auth.presentation.forgot_password.ForgotPasswordViewModel
 import com.roko.auth.presentation.login.LoginViewModel
 import com.roko.auth.presentation.register.RegisterViewModel
 import com.roko.auth.presentation.register_success.RegisterSuccessViewModel
@@ -13,6 +14,7 @@ val authPresentationModule = module {
     viewModelOf(::RegisterSuccessViewModel)
     viewModelOf(::EmailVerificationViewModel)
     viewModelOf(::LoginViewModel)
+    viewModelOf(::ForgotPasswordViewModel)
 
 }
  

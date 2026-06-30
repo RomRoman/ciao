@@ -25,4 +25,8 @@ interface AuthService {
         token: String
     ): EmptyResult<DataError.Remote>
 
+    suspend fun forgotPassword(
+        email: String
+    ): EmptyResult<DataError.Remote>
+
 }
