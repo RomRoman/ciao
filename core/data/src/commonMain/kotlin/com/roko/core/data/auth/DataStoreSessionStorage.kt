@@ -4,6 +4,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.roko.core.data.dto.AuthInfoSerializable
+import com.roko.core.data.mappers.toDomain
 import com.roko.core.data.mappers.toSerializable
 import com.roko.core.domain.auth.AuthInfo
 import com.roko.core.domain.auth.SessionStorage
@@ -24,7 +26,9 @@ class DataStoreSessionStorage(
     override fun observeAuthInfo(): Flow<AuthInfo?> =
         dataStore.data.map { pref ->
             pref[authInfoKey]?.let {
-                json.decodeFromString(it)
+                json
+                    .decodeFromString<AuthInfoSerializable>(it)
+                    .toDomain()
             }
         }
 

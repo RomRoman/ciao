@@ -52,7 +52,7 @@ kotlin {
             implementation(libs.jetbrains.compose.components.resources)
             implementation(libs.jetbrains.compose.viewmodel)
             implementation(libs.jetbrains.lifecycle.compose)
-            implementation(libs.koin.core)
+            implementation(libs.bundles.koin.common)
             implementation(libs.jetbrains.compose.navigation)
         }
 
