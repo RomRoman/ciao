@@ -9,6 +9,7 @@ import com.roko.auth.presentation.navigation.AuthGraphRoutes
 import com.roko.chat.presentation.chat_list.ChatListRoute
 import com.roko.ciao.navigation.DeepLinkListener
 import com.roko.ciao.navigation.NavigationRoot
+import com.roko.core.presentation.util.ObserveAsEvents
 import com.roko.designsystem.theme.CiaoTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
@@ -29,6 +30,18 @@ fun App(
     LaunchedEffect(state.isCheckingAuth) {
         if (!state.isCheckingAuth) {
             onAuthenticationChecked()
+        }
+    }
+
+    ObserveAsEvents(viewModel.events) { event ->
+        when(event) {
+            MainEvent.OnSessionExpired -> {
+                navController.navigate(AuthGraphRoutes.Graph) {
+                    popUpTo(AuthGraphRoutes.Graph) {
+                        inclusive = false
+                    }
+                }
+            }
         }
     }
 
