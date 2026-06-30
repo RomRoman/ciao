@@ -3,6 +3,7 @@ package com.roko.core.data.auth
 import com.roko.core.data.dto.AuthInfoSerializable
 import com.roko.core.data.dto.requests.EmailRequest
 import com.roko.core.data.dto.requests.LoginRequest
+import com.roko.core.data.dto.requests.ResetPasswordRequest
 import com.roko.core.data.dto.requests.RegisterRequest
 import com.roko.core.data.mappers.toDomain
 import com.roko.core.data.networking.get
@@ -67,6 +68,19 @@ class KtorAuthService(
         return httpClient.post(
             route = "/auth/forgot-password",
             body = EmailRequest(email)
+        )
+    }
+
+    override suspend fun resetPassword(
+        newPassword: String,
+        token: String
+    ): EmptyResult<DataError.Remote> {
+        return httpClient.post(
+            route = "/auth/reset-password",
+            body = ResetPasswordRequest(
+                newPassword = newPassword,
+                token = token
+            )
         )
     }
 }

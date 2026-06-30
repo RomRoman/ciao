@@ -3,6 +3,8 @@
     <string name="welcome_to_ciao">Welcome to Ciao!</string>
     <string name="welcome_to_back">Welcome back!</string>
     <string name="forgot_password">Forgot password?</string>
+    <string name="set_new_password">Set a new password?</string>
+    <string name="new_password">New password</string>
     <string name="account_successfully_created">Ciao account successfully created!</string>
     <string name="verification_email_sent_to_x">We've sent a verification email to %1$s</string>
     <string name="resend_verification_email">Resend verification email</string>
@@ -14,13 +16,17 @@
     <string name="email_verified_successfully">Email verified successfully</string>
     <string name="email_verification_fail">Email verification failed</string>
     <string name="email_verified_successfully_description">
-        Your email has been verified. You can mow log in with your credentials.
+        Your email has been verified. You can now log in with your credentials.
     </string>
     <string name="email_verified_failed_description">
         Unable to verify your email. Maybe the link is expired or invalid.
     </string>
+    <string name="reset_password_successfully">
+        Your password has been successfully changed. You can now log in with your new password.
+    </string>
     <string name="username">Username</string>
     <string name="password">Password</string>
+    <string name="confirm_password">Confirm password</string>
     <string name="email">Email</string>
     <string name="register">Register</string>
     <string name="username_placeholder">Enter username</string>
@@ -37,6 +43,10 @@
     <string name="error_invalid_username">The username must be between 3 and 20 characters</string>
     <string name="error_invalid_credentials">Email or password incorrect</string>
     <string name="error_email_not_verified">Unable to login because your email isn't verified.</string>
+    <string name="error_same_password">The new password can't be equal to the old one</string>
+    <string name="error_reset_password_token_invalid">
+        It seems like the reset link is not valid or has expired. Please request a new reset email.
+    </string>
 
 
 </resources>

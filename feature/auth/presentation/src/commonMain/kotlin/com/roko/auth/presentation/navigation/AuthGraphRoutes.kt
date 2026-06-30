@@ -17,7 +17,7 @@ sealed interface AuthGraphRoutes {
     @Serializable
     data object ForgotPassword: AuthGraphRoutes
     @Serializable
-    data object ResetPassword: AuthGraphRoutes
+    data class ResetPassword(val token: String): AuthGraphRoutes
 
     @Serializable
     data class EmailVerification(val token: String): AuthGraphRoutes

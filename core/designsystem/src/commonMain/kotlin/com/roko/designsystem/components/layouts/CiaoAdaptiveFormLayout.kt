@@ -34,9 +34,9 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 fun CiaoAdaptiveFormLayout(
     headerText: String,
+    logo: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     errorText: String? = null,
-    logo: @Composable () -> Unit,
     formContent: @Composable ColumnScope.() -> Unit
 ) {
     val configuration = currentDeviceConfiguration()
