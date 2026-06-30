@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.roko.core.presentation.util.DeviceConfiguration
+import com.roko.core.presentation.util.clearFocusOnTap
 import com.roko.core.presentation.util.currentDeviceConfiguration
 import com.roko.designsystem.components.brand.CiaoBrandLogo
 import com.roko.designsystem.theme.CiaoTheme
@@ -49,7 +50,8 @@ fun CiaoAdaptiveFormLayout(
     when(configuration) {
         DeviceConfiguration.MOBILE_PORTRAIT -> {
             CiaoSurface(
-                modifier = modifier,
+                modifier = modifier
+                    .clearFocusOnTap(),
                 header = {
                     Spacer(modifier = Modifier.height(32.dp))
                     logo()
