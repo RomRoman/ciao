@@ -1,0 +1,125 @@
+package com.roko.designsystem.components.textfields
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.unit.dp
+import ciao.core.designsystem.generated.resources.Res
+import ciao.core.designsystem.generated.resources.icon_cloud_off
+import com.roko.designsystem.components.buttons.CiaoButton
+import com.roko.designsystem.theme.CiaoTheme
+import com.roko.designsystem.theme.extended
+import org.jetbrains.compose.resources.vectorResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
+
+@Composable
+fun CiaMultilineTextField(
+    state: TextFieldState,
+    modifier: Modifier = Modifier,
+    placeHolder: String? = null,
+    enabled: Boolean = true,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    onKeyboardAction: () -> Unit = {  },
+    bottomContent: @Composable (RowScope.() -> Unit)? = null
+) {
+    Column(
+        modifier = modifier
+            .background(
+                color = MaterialTheme.colorScheme.extended.surfaceLower,
+                shape = RoundedCornerShape(16.dp)
+            )
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.extended.surfaceOutline,
+                shape = RoundedCornerShape(16.dp)
+            )
+            .padding(
+                vertical = 12.dp,
+                horizontal = 16.dp
+            ),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        BasicTextField(
+            state = state,
+            modifier = Modifier
+                .weight(1f),
+            enabled = enabled,
+            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                color = MaterialTheme.colorScheme.extended.textPrimary
+            ),
+            keyboardOptions = keyboardOptions,
+            onKeyboardAction = {
+                onKeyboardAction()
+            },
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.extended.textPrimary),
+            decorator = { innerBox ->
+                if (placeHolder != null && state.text.isEmpty()) {
+                    Text(
+                        text = placeHolder,
+                        color = MaterialTheme.colorScheme.extended.textPlaceholder,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+                innerBox()
+            }
+        )
+        if(bottomContent != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                bottomContent(this)
+            }
+        }
+    }
+}
+
+@Composable
+@Preview
+fun CiaMultilineTextFieldPreview() {
+    CiaoTheme {
+        CiaMultilineTextField(
+            state = rememberTextFieldState(
+                initialText = "Some multiline text to send in my chat app to test new text field widget"
+            ),
+            modifier = Modifier
+                .widthIn(max = 300.dp)
+                .heightIn(max = 150.dp),
+            placeHolder = "Enter text message",
+            bottomContent = {
+                Spacer(modifier = Modifier.weight(1f))
+                Icon(
+                    imageVector = vectorResource(Res.drawable.icon_cloud_off),
+                    contentDescription = null
+                )
+                CiaoButton(
+                    text = "Send",
+                    onClick = { }
+                )
+            }
+
+        )
+    }
+}

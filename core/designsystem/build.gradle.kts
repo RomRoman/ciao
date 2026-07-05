@@ -23,6 +23,8 @@ kotlin {
 
                 implementation(projects.core.presentation)
                 // Add KMP dependencies here
+                implementation(libs.coil.compose)
+                implementation(libs.coil.network.ktor)
                 implementation(libs.jetbrains.compose.components.resources)
                 implementation(libs.jetbrains.compose.components.ui.tooling.preview)
             }
