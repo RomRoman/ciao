@@ -3,11 +3,10 @@ package com.roko.ciao.navigation
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import com.roko.auth.presentation.navigation.AuthGraphRoutes
 import com.roko.auth.presentation.navigation.authGraph
-import com.roko.chat.presentation.chat_list.ChatListRoute
-import com.roko.chat.presentation.chat_list.ChatListScreenRoot
+import com.roko.chat.presentation.navigation.ChatGraphRoutes
+import com.roko.chat.presentation.navigation.chatGraph
 
 @Composable
 fun NavigationRoot(
@@ -22,7 +21,7 @@ fun NavigationRoot(
         authGraph(
             navController = navController,
             onLoginSuccess = {
-                navController.navigate(ChatListRoute) {
+                navController.navigate(ChatGraphRoutes.Graph) {
                     popUpTo(AuthGraphRoutes.Graph) {
                         inclusive = true
                     }
@@ -30,9 +29,9 @@ fun NavigationRoot(
             }
         )
 
-        composable<ChatListRoute> {
-            ChatListScreenRoot()
-        }
+        chatGraph(
+            navController = navController
+        )
 
     }
 

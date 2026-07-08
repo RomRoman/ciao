@@ -6,7 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import com.roko.auth.presentation.navigation.AuthGraphRoutes
-import com.roko.chat.presentation.chat_list.ChatListRoute
+import com.roko.chat.presentation.navigation.ChatGraphRoutes
 import com.roko.ciao.navigation.DeepLinkListener
 import com.roko.ciao.navigation.NavigationRoot
 import com.roko.core.presentation.util.ObserveAsEvents
@@ -50,7 +50,7 @@ fun App(
             NavigationRoot(
                 navController = navController,
                 startDestination = if(state.isLoggedIn) {
-                    ChatListRoute
+                    ChatGraphRoutes.Graph
                 } else {
                     AuthGraphRoutes.Graph
                 }
