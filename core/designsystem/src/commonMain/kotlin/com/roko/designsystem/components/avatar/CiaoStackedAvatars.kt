@@ -11,7 +11,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
 fun CiaoStackedAvatars(
-    avatars: List<AvatarUi>,
+    avatars: List<ChatParticipantUi>,
     modifier: Modifier = Modifier,
     size: AvatarSize = AvatarSize.SMALL,
     maxVisible: Int = 2,
@@ -52,22 +52,22 @@ fun CiaoStackedAvatars(
 }
 
 private val avatars = listOf(
-    AvatarUi(
+    ChatParticipantUi(
         id = "1",
         username = "Roman",
         initials = "RR"
     ),
-    AvatarUi(
+    ChatParticipantUi(
         id = "2",
         username = "Philipp",
         initials = "PL"
     ),
-    AvatarUi(
+    ChatParticipantUi(
         id = "3",
         username = "John",
         initials = "JM"
     ),
-    AvatarUi(
+    ChatParticipantUi(
         id = "4",
         username = "Anjella",
         initials = "AH"
