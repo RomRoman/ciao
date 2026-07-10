@@ -1,5 +1,6 @@
 package com.roko.chat.presentation.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -11,11 +12,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import ciao.feature.chat.presentation.generated.resources.Res
 import ciao.feature.chat.presentation.generated.resources.cancel
+import com.roko.designsystem.theme.CiaoTheme
 import com.roko.designsystem.theme.extended
 import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
 fun ManageChatHeaderRow(
@@ -41,14 +45,32 @@ fun ManageChatHeaderRow(
         )
 
         IconButton(
-            onClick = onCloseClick
+            onClick = onCloseClick,
+            modifier = Modifier
+                .background(Color.Transparent)
         ) {
             Icon(
                 imageVector = Icons.Default.Close,
-                contentDescription = stringResource(Res.string.cancel),
+                contentDescription = null,
                 tint = MaterialTheme.colorScheme.extended.textSecondary
             )
+//            Icon(
+//                imageVector = Icons.Default.Close,
+//                contentDescription = stringResource(Res.string.cancel),
+//                tint = MaterialTheme.colorScheme.extended.textSecondary
+//            )
         }
     }
 
+}
+
+@Composable
+@Preview
+fun ManageChatHeaderRowPreview() {
+    CiaoTheme {
+        ManageChatHeaderRow(
+            title = "Create new chat",
+            onCloseClick = { }
+        )
+    }
 }
