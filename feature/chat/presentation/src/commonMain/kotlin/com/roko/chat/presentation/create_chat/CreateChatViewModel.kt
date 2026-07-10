@@ -1,5 +1,6 @@
 package com.roko.chat.presentation.create_chat
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,6 +12,7 @@ class CreateChatViewModel : ViewModel() {
 
     private var hasLoadedInitialData = false
 
+    val queryTextFieldState = TextFieldState()
     private val _state = MutableStateFlow(CreateChatState())
     val state = _state
         .onStart {

@@ -9,5 +9,6 @@ data class CreateChatState(
     val isLoadingParticipants: Boolean = false,
     val canAddParticipant: Boolean = false,
     val currentSearchResult: ChatParticipantUi? = null,
-    val searchError: UiText? = null
+    val searchError: UiText? = null,
+    val isCreatingChat: Boolean = false
 )

@@ -40,8 +40,7 @@ fun ManageChatHeaderRow(
             text = title,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.extended.textPrimary,
-            modifier = Modifier
-                .weight(1f)
+            modifier = Modifier.weight(1f)
         )
 
         IconButton(
@@ -51,21 +50,16 @@ fun ManageChatHeaderRow(
         ) {
             Icon(
                 imageVector = Icons.Default.Close,
-                contentDescription = null,
+                contentDescription = stringResource(Res.string.cancel),
                 tint = MaterialTheme.colorScheme.extended.textSecondary
             )
-//            Icon(
-//                imageVector = Icons.Default.Close,
-//                contentDescription = stringResource(Res.string.cancel),
-//                tint = MaterialTheme.colorScheme.extended.textSecondary
-//            )
         }
     }
 
 }
 
 @Composable
-@Preview
+@Preview(showBackground = true)
 fun ManageChatHeaderRowPreview() {
     CiaoTheme {
         ManageChatHeaderRow(
