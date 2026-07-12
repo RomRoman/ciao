@@ -19,10 +19,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ciao.feature.auth.presentation.generated.resources.Res
 import ciao.feature.auth.presentation.generated.resources.confirm_password
-import ciao.feature.auth.presentation.generated.resources.forgot_password_email_sent_successfully
 import ciao.feature.auth.presentation.generated.resources.new_password
 import ciao.feature.auth.presentation.generated.resources.password
 import ciao.feature.auth.presentation.generated.resources.password_hint
+import ciao.feature.auth.presentation.generated.resources.reset_password_successfully
 import ciao.feature.auth.presentation.generated.resources.submit
 import com.roko.designsystem.components.brand.CiaoBrandLogo
 import com.roko.designsystem.components.buttons.CiaoButton
@@ -104,7 +104,7 @@ fun ResetPasswordScreen(
             )
             if(state.isResetSuccessful) {
                 Text(
-                    text = stringResource(Res.string.forgot_password_email_sent_successfully),
+                    text = stringResource(Res.string.reset_password_successfully),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.extended.success,
                     modifier = Modifier
