@@ -1,6 +1,7 @@
 package com.roko.ciao.di
 
 import com.roko.auth.presentation.di.authPresentationModule
+import com.roko.chat.data.di.chatDataModule
 import com.roko.chat.presentation.di.chatPresentationModule
 import com.roko.core.data.di.coreDataModule
 import com.roko.core.presentation.di.corePresentationModule
@@ -16,6 +17,7 @@ fun initKoin(config: KoinAppDeclaration? = null) {
             corePresentationModule,
             authPresentationModule,
             chatPresentationModule,
+            chatDataModule
         )
     }
 }

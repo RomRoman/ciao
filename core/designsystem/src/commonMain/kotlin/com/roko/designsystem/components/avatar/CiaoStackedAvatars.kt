@@ -30,7 +30,7 @@ fun CiaoStackedAvatars(
         visibleAvatars.forEach { avatarUi ->
             CiaoAvatarPhoto(
                 displayText = avatarUi.initials,
-                imageUrl = avatarUi.imagUrl,
+                imageUrl = avatarUi.imageUrl,
                 size = size
             )
         }
@@ -38,7 +38,7 @@ fun CiaoStackedAvatars(
             val avatarUi = avatars.last()
             CiaoAvatarPhoto(
                 displayText = avatarUi.initials,
-                imageUrl = avatarUi.imagUrl,
+                imageUrl = avatarUi.imageUrl,
                 size = size
             )
         } else {

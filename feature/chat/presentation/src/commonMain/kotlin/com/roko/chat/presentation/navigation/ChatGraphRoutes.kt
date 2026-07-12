@@ -4,7 +4,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
-import com.roko.chat.presentation.chat_list_detail.ChatListAdaptiveLayout
+import com.roko.chat.presentation.chat_list_detail.ChatListDetailsAdaptiveLayout
 import kotlinx.serialization.Serializable
 
 
@@ -24,7 +24,7 @@ fun NavGraphBuilder.chatGraph(
         startDestination = ChatGraphRoutes.ChatListDetailRoute
     ) {
         composable<ChatGraphRoutes.ChatListDetailRoute> {
-            ChatListAdaptiveLayout()
+            ChatListDetailsAdaptiveLayout()
         }
     }
 }

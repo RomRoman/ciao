@@ -4,5 +4,5 @@ data class ChatParticipantUi(
     val id: String,
     val username: String,
     val initials: String,
-    val imagUrl: String? = null
+    val imageUrl: String? = null
 )

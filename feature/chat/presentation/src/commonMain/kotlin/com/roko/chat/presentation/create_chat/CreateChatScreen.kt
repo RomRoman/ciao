@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -40,6 +41,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun CreateChatRoot(
+    onDismiss: () -> Unit,
     viewModel: CreateChatViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -47,14 +49,18 @@ fun CreateChatRoot(
     val queryTextFieldState = viewModel.queryTextFieldState
 
     CiaoAdaptiveDialogSheetLayout(
-        onDismiss = {
-            viewModel.onAction(CreateChatAction.OnDismissDialog)
-        }
+        onDismiss = onDismiss
     ) {
         CreateChatScreen(
             queryTextFieldState = queryTextFieldState,
             state = state,
-            onAction = viewModel::onAction
+            onAction = { action ->
+                when(action) {
+                    CreateChatAction.OnDismissDialog -> onDismiss()
+                    else -> Unit
+                }
+                viewModel.onAction(action)
+            }
         )
     }
 }
@@ -82,6 +88,7 @@ fun CreateChatScreen(
             .wrapContentHeight()
             .imePadding()
             .background(MaterialTheme.colorScheme.surface)
+            .navigationBarsPadding()
     ) {
         AnimatedVisibility(
             visible = !shouldHideHeader
@@ -106,7 +113,7 @@ fun CreateChatScreen(
                 isTextFieldFocused = it
             },
             isSearchEnabled = state.canAddParticipant,
-            isLoading = state.isLoadingParticipants,
+            isLoading = state.isSearching,
             modifier = Modifier.fillMaxWidth(),
             errorText = state.searchError
         )
@@ -138,6 +145,7 @@ fun CreateChatScreen(
                     style = CiaoButtonStyle.SECONDARY
                 )
             },
+            modifier = Modifier.fillMaxWidth()
 
         )
 

@@ -24,12 +24,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.roko.chat.presentation.create_chat.CreateChatRoot
+import com.roko.core.presentation.util.DialogSheetScopedViewModel
 import com.roko.designsystem.theme.extended
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun ChatListAdaptiveLayout(
+fun ChatListDetailsAdaptiveLayout(
     chatListDetailViewModel: ChatListDetailViewModel = koinViewModel()
 ) {
     val sharedState by chatListDetailViewModel.state.collectAsStateWithLifecycle()
@@ -61,9 +63,8 @@ fun ChatListAdaptiveLayout(
                             text = "Chat name #$chatIndex",
                             modifier = Modifier
                                 .clickable {
-                                    chatListDetailViewModel.onAction(
-                                        ChatListDetailAction.OnChatClick(chatIndex.toString())
-                                    )
+                                    chatListDetailViewModel.onAction(ChatListDetailAction.OnCreateChatClick)
+                                    chatListDetailViewModel.onAction(ChatListDetailAction.OnChatClick(chatIndex.toString()))
                                     scope.launch {
                                         scaffoldNavigator.navigateTo(
                                             pane = ListDetailPaneScaffoldRole.Detail
@@ -92,6 +93,17 @@ fun ChatListAdaptiveLayout(
             }
         }
     )
+
+    DialogSheetScopedViewModel(
+        visible = sharedState.dialogState is DialogState.CreateChat
+    ) {
+        CreateChatRoot(
+            onDismiss = {
+                chatListDetailViewModel.onAction(ChatListDetailAction.OnDismissCurrentDialog)
+            }
+        )
+    }
+
 }
  
  
