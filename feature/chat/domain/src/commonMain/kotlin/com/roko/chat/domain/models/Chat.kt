@@ -6,5 +6,5 @@ data class Chat(
     val id: String,
     val participants: List<ChatParticipant>,
     val lastActiveAt: Instant,
-    val lastMessage: String?
+    val lastMessage: ChatMessage?
 )

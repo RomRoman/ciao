@@ -1,6 +1,12 @@
 package com.roko.chat.domain.chat
 
+import com.roko.chat.domain.models.Chat
+import com.roko.core.domain.util.DataError
+import com.roko.core.domain.util.Result
+
 
 interface ChatService {
-
+    suspend fun createChat(
+        otherUserIds: List<String>
+    ): Result<Chat, DataError.Remote>
 }

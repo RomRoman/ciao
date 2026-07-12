@@ -23,11 +23,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ciao.feature.chat.presentation.generated.resources.Res
 import ciao.feature.chat.presentation.generated.resources.cancel
 import ciao.feature.chat.presentation.generated.resources.create_chat
+import com.roko.chat.domain.models.Chat
 import com.roko.chat.presentation.components.ChatParticipantSearchTextSection
 import com.roko.chat.presentation.components.ChatParticipantSelectionSection
 import com.roko.chat.presentation.components.ManageChatButtonSection
 import com.roko.chat.presentation.components.ManageChatHeaderRow
 import com.roko.core.presentation.util.DeviceConfiguration
+import com.roko.core.presentation.util.ObserveAsEvents
 import com.roko.core.presentation.util.clearFocusOnTap
 import com.roko.core.presentation.util.currentDeviceConfiguration
 import com.roko.designsystem.components.brand.CiaoHorizontalDivider
@@ -41,12 +43,19 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun CreateChatRoot(
+    onChatCreated: (Chat) -> Unit,
     onDismiss: () -> Unit,
     viewModel: CreateChatViewModel = koinViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     val queryTextFieldState = viewModel.queryTextFieldState
+
+    ObserveAsEvents(viewModel.events) { event ->
+        when(event) {
+            is CreateChatEvent.OnChatCreated -> onChatCreated(event.chat)
+        }
+    }
 
     CiaoAdaptiveDialogSheetLayout(
         onDismiss = onDismiss
@@ -145,6 +154,7 @@ fun CreateChatScreen(
                     style = CiaoButtonStyle.SECONDARY
                 )
             },
+            errorText = state.createChatError?.asString(),
             modifier = Modifier.fillMaxWidth()
 
         )

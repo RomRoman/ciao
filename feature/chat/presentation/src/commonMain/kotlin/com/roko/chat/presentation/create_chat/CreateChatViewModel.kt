@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import ciao.feature.chat.presentation.generated.resources.Res
 import ciao.feature.chat.presentation.generated.resources.error_participant_not_found
 import com.roko.chat.domain.chat.ChatParticipantService
+import com.roko.chat.domain.chat.ChatService
 import com.roko.chat.presentation.mappers.toUi
 import com.roko.core.domain.util.DataError
 import com.roko.core.domain.util.onFailure
@@ -15,12 +16,14 @@ import com.roko.core.domain.util.onSuccess
 import com.roko.core.presentation.util.UiText
 import com.roko.core.presentation.util.toUiText
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -28,10 +31,14 @@ import kotlin.time.Duration.Companion.seconds
 
 @OptIn(FlowPreview::class)
 class CreateChatViewModel(
-    private val chatParticipantService: ChatParticipantService
+    private val chatParticipantService: ChatParticipantService,
+    private val chatService: ChatService
 ) : ViewModel() {
 
     private var hasLoadedInitialData = false
+
+    private val eventChannel = Channel<CreateChatEvent>()
+    val events = eventChannel.receiveAsFlow()
 
     private val searchFlow = snapshotFlow { queryTextFieldState.text.toString() }
         .debounce(1.seconds)
@@ -57,10 +64,38 @@ class CreateChatViewModel(
     fun onAction(action: CreateChatAction) {
         when (action) {
             CreateChatAction.OnAddClick -> addParticipant()
-            CreateChatAction.OnCreateChatClick -> {
+            CreateChatAction.OnCreateChatClick -> createChat()
+            else -> Unit
+        }
+    }
 
-            }
-            CreateChatAction.OnDismissDialog -> Unit
+    private fun createChat() {
+        val usersIds = state.value.selectedChatParticipants.map { it.id }
+        if (usersIds.isEmpty()) {
+            return
+        }
+
+        viewModelScope.launch {
+            _state.update { it.copy(
+                isCreatingChat = true,
+                canAddParticipant = false
+            ) }
+
+            chatService
+                .createChat(usersIds)
+                .onSuccess { chat ->
+                    _state.update { it.copy(
+                        isCreatingChat = false
+                    ) }
+                    eventChannel.send(CreateChatEvent.OnChatCreated(chat))
+                }
+                .onFailure { error ->
+                    _state.update { it.copy(
+                        isCreatingChat = false,
+                        createChatError = error.toUiText(),
+                        canAddParticipant = it.currentSearchResult != null && !it.isSearching,
+                    ) }
+                }
         }
     }
 

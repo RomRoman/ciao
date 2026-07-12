@@ -1,7 +1,7 @@
 package com.roko.chat.domain.models
 
 data class MessageWithSender(
-    val message: String,
+    val message: ChatMessage,
     val sender: ChatParticipant,
     val deliveryStatus: ChatMessageDeliveryStatus?
 )
