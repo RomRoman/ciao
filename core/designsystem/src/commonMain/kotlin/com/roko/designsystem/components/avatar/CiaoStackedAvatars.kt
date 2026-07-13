@@ -34,19 +34,23 @@ fun CiaoStackedAvatars(
                 size = size
             )
         }
-        if (remainingCount == 1) {
-            val avatarUi = avatars.last()
-            CiaoAvatarPhoto(
-                displayText = avatarUi.initials,
-                imageUrl = avatarUi.imageUrl,
-                size = size
-            )
-        } else {
-            CiaoAvatarPhoto(
-                displayText = "+$remainingCount",
-                size = size,
-                textColor = MaterialTheme.colorScheme.primary
-            )
+        when(remainingCount) {
+            0 -> Unit
+            1 -> {
+                val avatarUi = avatars.last()
+                CiaoAvatarPhoto(
+                    displayText = avatarUi.initials,
+                    imageUrl = avatarUi.imageUrl,
+                    size = size
+                )
+            }
+            else -> {
+                CiaoAvatarPhoto(
+                    displayText = "+$remainingCount",
+                    size = size,
+                    textColor = MaterialTheme.colorScheme.primary
+                )
+            }
         }
     }
 }
