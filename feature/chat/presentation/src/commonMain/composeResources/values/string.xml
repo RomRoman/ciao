@@ -5,5 +5,7 @@
     <string name="cancel">Cancel</string>
     <string name="email_or_username">Email or username</string>
     <string name="group_chat">Group chat</string>
+    <string name="profile_settings">Profile settings</string>
+    <string name="logout">Logout</string>
     <string name="error_participant_not_found">Participant not found</string>
 </resources>
