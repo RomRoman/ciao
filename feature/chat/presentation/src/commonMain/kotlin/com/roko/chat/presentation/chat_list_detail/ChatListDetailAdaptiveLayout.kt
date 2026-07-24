@@ -3,16 +3,9 @@
 package com.roko.chat.presentation.chat_list_detail
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.AnimatedPane
@@ -26,20 +19,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ciao.feature.chat.presentation.generated.resources.Res
-import ciao.feature.chat.presentation.generated.resources.create_chat
+import com.roko.chat.presentation.chat_list.ChatListRoot
 import com.roko.chat.presentation.create_chat.CreateChatRoot
 import com.roko.core.presentation.util.DialogSheetScopedViewModel
-import com.roko.designsystem.components.buttons.CiaoFloatingActionButton
 import com.roko.designsystem.theme.extended
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun ChatListDetailsAdaptiveLayout(
+    onLogout: () -> Unit,
     chatListDetailViewModel: ChatListDetailViewModel = koinViewModel()
 ) {
     val sharedState by chatListDetailViewModel.state.collectAsStateWithLifecycle()
@@ -62,47 +52,23 @@ fun ChatListDetailsAdaptiveLayout(
             .background(MaterialTheme.colorScheme.extended.surfaceLower),
         listPane = {
             AnimatedPane {
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                    floatingActionButton = {
-                        CiaoFloatingActionButton(
-                            onClick = {
-                                chatListDetailViewModel.onAction(ChatListDetailAction.OnCreateChatClick)
-                            },
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Add,
-                                contentDescription = stringResource(Res.string.create_chat)
+                ChatListRoot(
+                    onChatClick = {
+                        chatListDetailViewModel.onAction(ChatListDetailAction.OnChatClick(it.id))
+                        scope.launch {
+                            scaffoldNavigator.navigateTo(
+                                ListDetailPaneScaffoldRole.Detail
                             )
                         }
+                    },
+                    onConfirmLogoutClick = onLogout,
+                    onCreateChatClick = {
+                        chatListDetailViewModel.onAction(ChatListDetailAction.OnCreateChatClick)
+                    },
+                    onProfileSettingsClick = {
+                        chatListDetailViewModel.onAction(ChatListDetailAction.OnProfileSettingsClick)
                     }
-                ) { innerInsets ->
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize(),
-                        contentPadding = innerInsets
-                    ) {
-                        items(50) { chatIndex ->
-                            Text(
-                                text = "Chat name #$chatIndex",
-                                modifier = Modifier
-                                    .clickable {
-                                        chatListDetailViewModel.onAction(
-                                            ChatListDetailAction.OnChatClick(
-                                                chatIndex.toString()
-                                            )
-                                        )
-                                        scope.launch {
-                                            scaffoldNavigator.navigateTo(
-                                                pane = ListDetailPaneScaffoldRole.Detail
-                                            )
-                                        }
-                                    }
-                                    .padding(16.dp)
-                            )
-                        }
-                    }
-                }
+                )
             }
         },
         detailPane = {
