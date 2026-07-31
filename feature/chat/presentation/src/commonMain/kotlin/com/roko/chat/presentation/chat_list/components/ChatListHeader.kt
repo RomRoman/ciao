@@ -1,15 +1,11 @@
 package com.roko.chat.presentation.chat_list.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -17,7 +13,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ciao.core.designsystem.generated.resources.app_name
 import ciao.core.designsystem.generated.resources.icon_log_out
@@ -29,7 +24,8 @@ import ciao.feature.chat.presentation.generated.resources.profile_settings
 import com.roko.chat.presentation.components.ChatHeader
 import com.roko.designsystem.components.avatar.ChatParticipantUi
 import com.roko.designsystem.components.avatar.CiaoAvatarPhoto
-import com.roko.designsystem.components.brand.CiaoHorizontalDivider
+import com.roko.designsystem.components.dropdowns.CiaoDropDownMenu
+import com.roko.designsystem.components.dropdowns.DropDownItem
 import com.roko.designsystem.theme.CiaoTheme
 import com.roko.designsystem.theme.extended
 import org.jetbrains.compose.resources.stringResource
@@ -99,64 +95,24 @@ fun ProfileAvatarSection(
                 onClick = onClick
             )
         }
-
-        DropdownMenu(
-            expanded = isUserMenuOpen,
-            onDismissRequest = onDismissMenu,
-            containerColor = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.extended.surfaceOutline
+        CiaoDropDownMenu(
+            isOpen = isUserMenuOpen,
+            onDismiss = onDismissMenu,
+            items = listOf(
+                DropDownItem(
+                    title = stringResource(Res.string.profile_settings),
+                    icon = vectorResource(DesignSystemRes.drawable.icon_settings),
+                    contentColor = MaterialTheme.colorScheme.extended.textSecondary,
+                    onClick = onProfileSettingsClick
+                ),
+                DropDownItem(
+                    title = stringResource(Res.string.logout),
+                    icon = vectorResource(DesignSystemRes.drawable.icon_log_out),
+                    contentColor = MaterialTheme.colorScheme.extended.destructiveHover,
+                    onClick = onLogoutClick
+                ),
             )
-        ) {
-            DropdownMenuItem(
-                text = {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Icon(
-                            imageVector = vectorResource(DesignSystemRes.drawable.icon_settings),
-                            contentDescription = stringResource(Res.string.profile_settings),
-                            tint = MaterialTheme.colorScheme.extended.textSecondary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            text = stringResource(Res.string.profile_settings),
-                            color = MaterialTheme.colorScheme.extended.textSecondary,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                },
-                onClick = {
-                    onDismissMenu()
-                    onProfileSettingsClick()
-                }
-            )
-            CiaoHorizontalDivider()
-            DropdownMenuItem(
-                text = {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Icon(
-                            imageVector = vectorResource(DesignSystemRes.drawable.icon_log_out),
-                            contentDescription = stringResource(Res.string.logout),
-                            tint = MaterialTheme.colorScheme.extended.destructiveHover,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            text = stringResource(Res.string.logout),
-                            color = MaterialTheme.colorScheme.extended.destructiveHover,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                },
-                onClick = {
-                    onDismissMenu()
-                    onLogoutClick()
-                }
-            )
-        }
+        )
     }
 }
 

@@ -12,6 +12,7 @@
     <string name="sent">Sent</string>
     <string name="failed">Failed</string>
     <string name="retry">Retry</string>
+    <string name="delete_message">Delete for everyone</string>
     <string name="no_messages">No messages</string>
     <string name="no_messages_subtitle">Create new chat to start messaging</string>
     <string name="logout_dialog_title">Do you want to logout</string>
