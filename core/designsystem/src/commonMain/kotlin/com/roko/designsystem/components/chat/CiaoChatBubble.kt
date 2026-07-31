@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import ciao.core.designsystem.generated.resources.Res
-import ciao.core.designsystem.generated.resources.icon_check
+import ciao.core.designsystem.generated.resources.icon_dots
 import com.roko.designsystem.theme.CiaoTheme
 import com.roko.designsystem.theme.extended
 import org.jetbrains.compose.resources.vectorResource
@@ -122,7 +122,7 @@ private fun CiaoChatBubbleLeftPreview() {
                 .widthIn(max = 250.dp),
             color = MaterialTheme.colorScheme.extended.accentGreen,
             messageStatus = {
-                Icon(imageVector = vectorResource(Res.drawable.icon_check), contentDescription = null)
+                Icon(imageVector = vectorResource(Res.drawable.icon_dots), contentDescription = null)
             }
         )
     }
