@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <resources>
     <string name="create_chat">Create Chat</string>
+    <string name="go_back">Go back</string>
     <string name="add">Add</string>
     <string name="you">You</string>
     <string name="cancel">Cancel</string>
@@ -13,6 +14,9 @@
     <string name="failed">Failed</string>
     <string name="retry">Retry</string>
     <string name="delete_message">Delete for everyone</string>
+    <string name="open_chat_options_menu">Open chat options menu</string>
+    <string name="chat_members">Chat members</string>
+    <string name="leave_chat">Leave chat</string>
     <string name="no_messages">No messages</string>
     <string name="no_messages_subtitle">Create new chat to start messaging</string>
     <string name="logout_dialog_title">Do you want to logout</string>
