@@ -33,7 +33,7 @@ import org.jetbrains.compose.resources.vectorResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
-fun CiaMultilineTextField(
+fun CiaoMultilineTextField(
     state: TextFieldState,
     modifier: Modifier = Modifier,
     placeHolder: String? = null,
@@ -98,9 +98,9 @@ fun CiaMultilineTextField(
 
 @Composable
 @Preview
-fun CiaMultilineTextFieldPreview() {
+fun CiaoMultilineTextFieldPreview() {
     CiaoTheme {
-        CiaMultilineTextField(
+        CiaoMultilineTextField(
             state = rememberTextFieldState(
                 initialText = "Some multiline text to send in my chat app to test new text field widget"
             ),

@@ -3,6 +3,8 @@
     <string name="create_chat">Create Chat</string>
     <string name="go_back">Go back</string>
     <string name="add">Add</string>
+    <string name="send">Send</string>
+    <string name="send_a_message">Send a message</string>
     <string name="you">You</string>
     <string name="cancel">Cancel</string>
     <string name="email_or_username">Email or username</string>
@@ -13,6 +15,11 @@
     <string name="sent">Sent</string>
     <string name="failed">Failed</string>
     <string name="retry">Retry</string>
+    <string name="online">Online</string>
+    <string name="offline">Offline</string>
+    <string name="reconnecting">Reconnecting...</string>
+    <string name="network_error">Network error</string>
+    <string name="unknown_error">Unknown error</string>
     <string name="delete_message">Delete for everyone</string>
     <string name="open_chat_options_menu">Open chat options menu</string>
     <string name="chat_members">Chat members</string>
