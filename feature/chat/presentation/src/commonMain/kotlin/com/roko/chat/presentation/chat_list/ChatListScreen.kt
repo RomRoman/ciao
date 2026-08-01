@@ -31,9 +31,11 @@ import ciao.feature.chat.presentation.generated.resources.create_chat
 import ciao.feature.chat.presentation.generated.resources.logout
 import ciao.feature.chat.presentation.generated.resources.logout_dialog_description
 import ciao.feature.chat.presentation.generated.resources.logout_dialog_title
+import ciao.feature.chat.presentation.generated.resources.no_chats
+import ciao.feature.chat.presentation.generated.resources.no_chats_subtitle
 import com.roko.chat.presentation.chat_list.components.ChatListHeader
 import com.roko.chat.presentation.chat_list.components.ChatListItemUi
-import com.roko.chat.presentation.chat_list.components.EmptyChatSection
+import com.roko.chat.presentation.components.EmptyListSection
 import com.roko.chat.presentation.models.ChatUi
 import com.roko.designsystem.components.brand.CiaoHorizontalDivider
 import com.roko.designsystem.components.buttons.CiaoFloatingActionButton
@@ -124,7 +126,9 @@ fun ChatListScreen(
                     CircularProgressIndicator()
                 }
                 state.chats.isEmpty() -> {
-                    EmptyChatSection(
+                    EmptyListSection(
+                        title = stringResource(Res.string.no_chats),
+                        description = stringResource(Res.string.no_chats_subtitle),
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth()

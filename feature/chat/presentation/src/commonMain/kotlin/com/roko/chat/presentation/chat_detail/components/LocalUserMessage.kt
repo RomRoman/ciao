@@ -15,10 +15,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import ciao.feature.chat.presentation.generated.resources.Res
-import ciao.feature.chat.presentation.generated.resources.add
 import ciao.feature.chat.presentation.generated.resources.delete_message
 import ciao.feature.chat.presentation.generated.resources.icon_reload
 import ciao.feature.chat.presentation.generated.resources.retry
+import ciao.feature.chat.presentation.generated.resources.you
 import com.roko.chat.domain.models.ChatMessageDeliveryStatus
 import com.roko.chat.presentation.models.MessageUi
 import com.roko.core.presentation.util.UiText
@@ -52,7 +52,7 @@ fun LocalUserMessage(
         ) {
             CiaoChatBubble(
                 messageContent = message.content,
-                sender = stringResource(Res.string.add),
+                sender = stringResource(Res.string.you),
                 trianglePosition = TrianglePosition.RIGHT,
                 formattedDateTime = message.formattedSentTime.asString(),
                 messageStatus = {
