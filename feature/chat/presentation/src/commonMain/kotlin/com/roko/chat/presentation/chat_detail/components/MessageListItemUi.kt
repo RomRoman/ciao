@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.roko.chat.domain.models.ChatMessageDeliveryStatus
 import com.roko.chat.presentation.models.MessageUi
+import com.roko.chat.presentation.util.getChatBubbleColorForUser
 import com.roko.core.presentation.util.UiText
 import com.roko.designsystem.components.avatar.ChatParticipantUi
 import com.roko.designsystem.theme.CiaoTheme
@@ -52,7 +53,8 @@ fun MessageListItemUi(
             }
             is MessageUi.OtherUserMessage -> {
                 OtherUserMessage(
-                    message = messageUi
+                    message = messageUi,
+                    color = getChatBubbleColorForUser(messageUi.sender.id)
                 )
             }
         }

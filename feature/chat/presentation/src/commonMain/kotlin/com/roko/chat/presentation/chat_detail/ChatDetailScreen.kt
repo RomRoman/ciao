@@ -1,0 +1,311 @@
+@file:OptIn(ExperimentalComposeUiApi::class)
+
+package com.roko.chat.presentation.chat_detail
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.backhandler.BackHandler
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.roko.chat.domain.models.ChatMessage
+import com.roko.chat.domain.models.ChatMessageDeliveryStatus
+import com.roko.chat.presentation.chat_detail.components.ChatDetailHeader
+import com.roko.chat.presentation.chat_detail.components.MessageBox
+import com.roko.chat.presentation.chat_detail.components.MessageList
+import com.roko.chat.presentation.components.ChatHeader
+import com.roko.chat.presentation.models.ChatUi
+import com.roko.chat.presentation.models.MessageUi
+import com.roko.core.presentation.util.UiText
+import com.roko.core.presentation.util.clearFocusOnTap
+import com.roko.core.presentation.util.currentDeviceConfiguration
+import com.roko.designsystem.components.avatar.ChatParticipantUi
+import com.roko.designsystem.theme.CiaoTheme
+import com.roko.designsystem.theme.extended
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import org.koin.compose.viewmodel.koinViewModel
+import kotlin.random.Random
+import kotlin.time.Clock
+
+@Composable
+fun ChatDetailRoot(
+    chatId: String?,
+    isDetailPresent: Boolean,
+    onBack: () -> Unit,
+    viewModel: ChatDetailViewModel = koinViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(chatId) {
+        viewModel.onAction(ChatDetailAction.OnSelectedChat(chatId))
+    }
+
+    BackHandler(
+        enabled = !isDetailPresent
+    ) {
+        viewModel.onAction(ChatDetailAction.OnSelectedChat(null))
+        onBack()
+    }
+
+
+    ChatDetailScreen(
+        state = state,
+        isDetailPresent = isDetailPresent,
+        onAction = viewModel::onAction
+    )
+}
+
+@Composable
+fun ChatDetailScreen(
+    state: ChatDetailState,
+    isDetailPresent: Boolean,
+    onAction: (ChatDetailAction) -> Unit,
+) {
+
+    val configuration = currentDeviceConfiguration()
+    val messageListState = rememberLazyListState()
+
+    Scaffold(
+        modifier = Modifier
+            .fillMaxSize(),
+        contentWindowInsets = WindowInsets.safeDrawing,
+        containerColor = if (!configuration.isWideScreen) {
+            MaterialTheme.colorScheme.surface
+        } else {
+            MaterialTheme.colorScheme.extended.surfaceLower
+        }
+    ) { innerPadding ->
+
+        Box(
+            modifier = Modifier
+                .clearFocusOnTap()
+                .padding(innerPadding)
+                .then(
+                    if (configuration.isWideScreen) {
+                        Modifier.padding(horizontal = 8.dp)
+                    } else Modifier
+                )
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                DynamicRoundedCornerBox(
+                    isCornersRounded = configuration.isWideScreen,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                ) {
+                    ChatHeader {
+                        ChatDetailHeader(
+                            chatUi = state.chatUi,
+                            isDetailPresent = isDetailPresent,
+                            isChatOptionsDropDownOpen = state.isChatOptionsOpen,
+                            onChatOptionsClick = {
+                                onAction(ChatDetailAction.OnChatOptionsClick)
+                            },
+                            onDismissChatOptions = {
+                                onAction(ChatDetailAction.OnDismissChatOptions)
+                            },
+                            onManageChatClick = {
+                                onAction(ChatDetailAction.OnChatMembersClick)
+                            },
+                            onLeaveChatClick = {
+                                onAction(ChatDetailAction.OnLeaveChatClick)
+                            },
+                            onBackClick = {
+                                onAction(ChatDetailAction.OnBackClick)
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+
+                        )
+                    }
+                    MessageList(
+                        messages = state.messages,
+                        listState = messageListState,
+                        onMessageLongClick = { message ->
+                            onAction(ChatDetailAction.OnMessageLongClick(message))
+                        },
+                        onMessageRetryClick = { message ->
+                            onAction(ChatDetailAction.OnRetryClick(message))
+                        },
+                        onDismissMessageMenuClick = {
+                            onAction(ChatDetailAction.OnDismissChatOptions)
+                        },
+                        onDeleteMessageClick = { message ->
+                            onAction(ChatDetailAction.OnDeleteMessageClick(message))
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                    )
+
+                    AnimatedVisibility(
+                        visible = !configuration.isWideScreen && state.chatUi != null
+                    ) {
+                        MessageBox(
+                            messageTextFieldState = state.messageTextFieldState,
+                            isTextInputEnabled = true,
+                            connectionState = state.connectionState,
+                            onSendClick = {
+                                onAction(ChatDetailAction.OnSendMessageClick)
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                        )
+                    }
+                }
+
+                if (configuration.isWideScreen) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+
+                AnimatedVisibility(
+                    visible = configuration.isWideScreen && state.chatUi != null
+                ) {
+                    MessageBox(
+                        messageTextFieldState = state.messageTextFieldState,
+                        isTextInputEnabled = true,
+                        connectionState = state.connectionState,
+                        onSendClick = {
+                            onAction(ChatDetailAction.OnSendMessageClick)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun DynamicRoundedCornerBox(
+    isCornersRounded: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(
+        modifier = modifier
+            .shadow(
+                elevation = if (isCornersRounded) 4.dp else 0.dp,
+                shape = if (isCornersRounded) RoundedCornerShape(16.dp) else RectangleShape,
+            )
+            .background(
+                color = MaterialTheme.colorScheme.surface,
+                shape = if (isCornersRounded) RoundedCornerShape(16.dp) else RectangleShape,
+            )
+    ) {
+        content()
+    }
+}
+
+@Preview
+@Composable
+private fun ChatDetailEmptyPreview() {
+    CiaoTheme {
+        ChatDetailScreen(
+            state = ChatDetailState(),
+            isDetailPresent = false,
+            onAction = { }
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun ChatDetailMessagesPreview() {
+    CiaoTheme {
+        ChatDetailScreen(
+            state = ChatDetailState(
+                canSendMessage = true,
+                chatUi = ChatUi(
+                    id ="1",
+                    localParticipant = ChatParticipantUi(
+                        id = "2",
+                        username = "Roman",
+                        initials = "RR",
+                    ),
+                    otherParticipants = listOf(
+                        ChatParticipantUi(
+                            id = "1",
+                            username = "Kate",
+                            initials = "KT",
+                        ),
+                        ChatParticipantUi(
+                            id = "3",
+                            username = "Phillip",
+                            initials = "PL",
+                        ),
+//                    ChatParticipantUi(
+//                        id = "4",
+//                        username = "Kate",
+//                        initials = "KT",
+//                    ),
+//                    ChatParticipantUi(
+//                        id = "5",
+//                        username = "Nemo",
+//                        initials = "NP",
+//                    ),
+                    ),
+                    lastMessage = ChatMessage(
+                        id = "1",
+                        chatId = "1",
+                        content = "Last message in the chat for demonstration purpose",
+                        createdAt = Clock.System.now(),
+                        senderId = "1"
+                    ),
+                    lastMessageSenderUsername = "John"
+                ),
+                messages = (1 .. 20).map {
+                    val showLocalMessage = Random.nextBoolean()
+                    if (showLocalMessage && it % 2 == 0) {
+                        MessageUi.LocalUserMessage(
+                            id = it.toString(),
+                            content = "Hello , hru?",
+                            deliveryStatus = ChatMessageDeliveryStatus.SENT,
+                            isMenuOpen = false,
+                            formattedSentTime = UiText.DynamicString("Friday, Aug 21")
+                        )
+                    } else {
+                        MessageUi.OtherUserMessage(
+                            id = it.toString(),
+                            content = "Hello , hru?",
+                            sender = ChatParticipantUi(
+                                id = "1",
+                                username = "Kate",
+                                initials = "KT",
+                            ),
+                            formattedSentTime = UiText.DynamicString("Friday, Aug 21")
+                        )
+                    }
+                }
+            ),
+            isDetailPresent = false,
+            onAction = { }
+        )
+    }
+}
+ 
+ 
