@@ -28,6 +28,8 @@ kotlin {
                 implementation(projects.feature.chat.domain)
                 implementation(projects.feature.chat.database)
 
+                implementation(libs.sqlite.bundled)
+                implementation(libs.androidx.room.runtime)
                 implementation(libs.bundles.ktor.common)
                 implementation(libs.koin.core)
             }
@@ -38,6 +40,7 @@ kotlin {
                 // Add Android-specific dependencies here. Note that this source set depends on
                 // commonMain by default and will correctly pull the Android artifacts of any KMP
                 // dependencies declared in commonMain.
+                implementation(libs.koin.android)
             }
         }
 
