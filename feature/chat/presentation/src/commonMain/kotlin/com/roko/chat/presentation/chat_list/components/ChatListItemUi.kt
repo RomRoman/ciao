@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.roko.chat.domain.models.ChatMessage
+import com.roko.chat.domain.models.ChatMessageDeliveryStatus
 import com.roko.chat.presentation.components.ChatItemHeaderRow
 import com.roko.chat.presentation.models.ChatUi
 import com.roko.designsystem.components.avatar.ChatParticipantUi
@@ -134,7 +135,8 @@ fun ChatListItemUiPreview() {
                     chatId = "1",
                     content = "Last message in the chat for demonstration purpose",
                     createdAt = Clock.System.now(),
-                    senderId = "1"
+                    senderId = "1",
+                    deliveryStatus = ChatMessageDeliveryStatus.SENT
                 ),
                 lastMessageSenderUsername = "John"
             )

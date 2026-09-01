@@ -274,7 +274,8 @@ private fun ChatDetailMessagesPreview() {
                         chatId = "1",
                         content = "Last message in the chat for demonstration purpose",
                         createdAt = Clock.System.now(),
-                        senderId = "1"
+                        senderId = "1",
+                        deliveryStatus = ChatMessageDeliveryStatus.SENT
                     ),
                     lastMessageSenderUsername = "John"
                 ),

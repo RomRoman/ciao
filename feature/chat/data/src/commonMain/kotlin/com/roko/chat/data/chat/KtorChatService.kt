@@ -5,6 +5,7 @@ import com.roko.chat.data.dto.request.CreateChatRequest
 import com.roko.chat.data.mappers.toDomain
 import com.roko.chat.domain.chat.ChatService
 import com.roko.chat.domain.models.Chat
+import com.roko.core.data.networking.get
 import com.roko.core.data.networking.post
 import com.roko.core.domain.util.DataError
 import com.roko.core.domain.util.Result
@@ -22,5 +23,13 @@ class KtorChatService(
                 otherParticipantsIds = otherUserIds
             )
         ).map { it.toDomain() }
+    }
+
+    override suspend fun getChats(): Result<List<Chat>, DataError.Remote> {
+        return httpClient.get<List<ChatDto>>(
+            route = "/chat"
+        ).map { chats ->
+            chats.map { it.toDomain() }
+        }
     }
 }

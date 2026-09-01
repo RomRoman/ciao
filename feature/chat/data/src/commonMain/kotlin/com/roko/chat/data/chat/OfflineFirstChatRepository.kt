@@ -1,0 +1,48 @@
+package com.roko.chat.data.chat
+
+import com.roko.chat.data.mappers.toDomain
+import com.roko.chat.data.mappers.toEntity
+import com.roko.chat.data.mappers.toLastMessageView
+import com.roko.chat.database.CiaoChatDatabase
+import com.roko.chat.database.entities.ChatWithParticipants
+import com.roko.chat.domain.chat.ChatRepository
+import com.roko.chat.domain.chat.ChatService
+import com.roko.chat.domain.models.Chat
+import com.roko.core.domain.util.DataError
+import com.roko.core.domain.util.Result
+import com.roko.core.domain.util.onSuccess
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+class OfflineFirstChatRepository(
+    private val chatService: ChatService,
+    private val db: CiaoChatDatabase
+): ChatRepository {
+    override fun getChats(): Flow<List<Chat>> {
+        return db.chatDao.getChatsWithActiveParticipants()
+            .map { chatWithParticipants ->
+                chatWithParticipants.map { it.toDomain() }
+            }
+    }
+
+    override suspend fun fetchChats(): Result<List<Chat>, DataError.Remote> {
+        return chatService
+            .getChats()
+            .onSuccess { chats ->
+                val chatsWithParticipants = chats.map { chat ->
+                    ChatWithParticipants(
+                        chat = chat.toEntity(),
+                        participants = chat.participants.map { it.toEntity() },
+                        lastMessage = chat.lastMessage?.toLastMessageView()
+                    )
+                }
+
+                db.chatDao.upsertChatsWithParticipantsAndCrossRefs(
+                    chats = chatsWithParticipants,
+                    participantDao = db.chatParticipantDao,
+                    crossRefDao = db.chatParticipantsCrossRefDao,
+                    messageDao = db.chatMessageDao
+                )
+            }
+    }
+}
