@@ -149,7 +149,7 @@ fun ChatListScreen(
                         ) { chatUi ->
                             ChatListItemUi(
                                 chat = chatUi,
-                                isSelectBoolean = state.selectedChatId == chatUi.id,
+                                isSelected = state.selectedChatId == chatUi.id,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable {

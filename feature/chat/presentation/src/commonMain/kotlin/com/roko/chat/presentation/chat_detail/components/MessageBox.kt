@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
@@ -46,8 +45,7 @@ fun MessageBox(
     val isConnected = connectionState == ConnectionState.CONNECTED
     CiaoMultilineTextField(
         state = messageTextFieldState,
-        modifier = modifier
-            .padding(4.dp),
+        modifier = modifier,
         placeHolder = stringResource(Res.string.send_a_message),
         enabled = isTextInputEnabled,
         keyboardOptions = KeyboardOptions(

@@ -35,7 +35,7 @@ import kotlin.time.Clock
 @Composable
 fun ChatListItemUi(
     chat: ChatUi,
-    isSelectBoolean: Boolean,
+    isSelected: Boolean,
     modifier: Modifier = Modifier
 ) {
     val isGroupChat = chat.otherParticipants.size > 1
@@ -43,7 +43,7 @@ fun ChatListItemUi(
          modifier = modifier
              .height(IntrinsicSize.Min)
              .background(
-                 color = if(isSelectBoolean) {
+                 color = if(isSelected) {
                      MaterialTheme.colorScheme.surface
                  } else {
                      MaterialTheme.colorScheme.extended.surfaceLower
@@ -86,7 +86,7 @@ fun ChatListItemUi(
          }
          Box(
              modifier = Modifier
-                 .alpha(if(isSelectBoolean) 1f else 0f)
+                 .alpha(if(isSelected) 1f else 0f)
                  .background(MaterialTheme.colorScheme.primary)
                  .width(4.dp)
                  .fillMaxHeight()
@@ -99,7 +99,7 @@ fun ChatListItemUi(
 fun ChatListItemUiPreview() {
     CiaoTheme(darkTheme = true) {
         ChatListItemUi(
-            isSelectBoolean = true,
+            isSelected = true,
             modifier = Modifier.fillMaxWidth(),
             chat = ChatUi(
                 id ="1",
