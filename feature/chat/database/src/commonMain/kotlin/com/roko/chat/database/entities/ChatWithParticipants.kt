@@ -22,7 +22,7 @@ data class ChatWithParticipants(
     val lastMessage: LastMessageView?
 )
 
-data class ChaInfoEntity(
+data class ChatInfoEntity(
     @Embedded
     val chat: ChatEntity,
     @Relation(

@@ -1,11 +1,15 @@
 package com.roko.chat.domain.chat
 
 import com.roko.chat.domain.models.Chat
+import com.roko.chat.domain.models.ChatInfo
 import com.roko.core.domain.util.DataError
+import com.roko.core.domain.util.EmptyResult
 import com.roko.core.domain.util.Result
 import kotlinx.coroutines.flow.Flow
 
 interface ChatRepository {
     fun getChats(): Flow<List<Chat>>
+    fun getChatInfoById(chatId: String): Flow<ChatInfo>
     suspend fun fetchChats(): Result<List<Chat>, DataError.Remote>
+    suspend fun fetchChatById(chatId: String): EmptyResult<DataError.Remote>
 }

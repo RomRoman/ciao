@@ -8,10 +8,14 @@ import com.roko.chat.database.entities.ChatWithParticipants
 import com.roko.chat.domain.chat.ChatRepository
 import com.roko.chat.domain.chat.ChatService
 import com.roko.chat.domain.models.Chat
+import com.roko.chat.domain.models.ChatInfo
 import com.roko.core.domain.util.DataError
+import com.roko.core.domain.util.EmptyResult
 import com.roko.core.domain.util.Result
+import com.roko.core.domain.util.asEmptyResult
 import com.roko.core.domain.util.onSuccess
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 
 class OfflineFirstChatRepository(
@@ -23,6 +27,12 @@ class OfflineFirstChatRepository(
             .map { chatWithParticipants ->
                 chatWithParticipants.map { it.toDomain() }
             }
+    }
+
+    override fun getChatInfoById(chatId: String): Flow<ChatInfo> {
+        return db.chatDao.getChatInfoById(chatId)
+            .filterNotNull()
+            .map { it.toDomain() }
     }
 
     override suspend fun fetchChats(): Result<List<Chat>, DataError.Remote> {
@@ -44,5 +54,18 @@ class OfflineFirstChatRepository(
                     messageDao = db.chatMessageDao
                 )
             }
+    }
+
+    override suspend fun fetchChatById(chatId: String): EmptyResult<DataError.Remote> {
+        return chatService
+            .getChatById(chatId)
+            .onSuccess { chat ->
+                db.chatDao.upsertChatWithParticipantsAndCrossRefs(
+                    chat = chat.toEntity(),
+                    participants = chat.participants.map { it.toEntity() },
+                    participantDao = db.chatParticipantDao,
+                    crossRefDao = db.chatParticipantsCrossRefDao
+                )
+            }.asEmptyResult()
     }
 }

@@ -4,7 +4,7 @@ import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
-import com.roko.chat.database.entities.ChaInfoEntity
+import com.roko.chat.database.entities.ChatInfoEntity
 import com.roko.chat.database.entities.ChatEntity
 import com.roko.chat.database.entities.ChatMessageEntity
 import com.roko.chat.database.entities.ChatParticipantCrossRef
@@ -67,9 +67,14 @@ interface ChatDao {
     """)
     fun getActiveParticipantsByChatId(chatId: String): Flow<List<ChatParticipantEntity>>
 
-    @Query("SELECT * FROM chatentity WHERE chatId = :chatId")
+    @Query("""
+        SELECT c.* 
+        FROM chatentity c
+        JOIN chatparticipantcrossref cpcr ON c.chatId = cpcr.chatId
+        WHERE c.chatId = :chatId AND cpcr.isActive = true
+        """)
     @Transaction
-    fun getChatInfoById(chatId: String): Flow<ChaInfoEntity?>
+    fun getChatInfoById(chatId: String): Flow<ChatInfoEntity?>
 
     @Transaction
     suspend fun upsertChatWithParticipantsAndCrossRefs(

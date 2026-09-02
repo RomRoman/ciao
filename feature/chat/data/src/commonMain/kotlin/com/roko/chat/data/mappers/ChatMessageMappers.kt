@@ -16,6 +16,15 @@ fun ChatMessageDto.toDomain() = ChatMessage(
     deliveryStatus = ChatMessageDeliveryStatus.SENT
 )
 
+fun ChatMessageEntity.toDomain() = ChatMessage(
+    id = messageId,
+    chatId = chatId,
+    content = content,
+    createdAt = Instant.fromEpochMilliseconds(timestamp),
+    senderId = senderId,
+    deliveryStatus = ChatMessageDeliveryStatus.SENT
+)
+
 fun LastMessageView.toDomain() = ChatMessage(
     id = messageId,
     chatId = chatId,
