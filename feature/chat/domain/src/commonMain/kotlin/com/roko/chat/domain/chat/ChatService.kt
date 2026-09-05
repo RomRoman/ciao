@@ -2,6 +2,7 @@ package com.roko.chat.domain.chat
 
 import com.roko.chat.domain.models.Chat
 import com.roko.core.domain.util.DataError
+import com.roko.core.domain.util.EmptyResult
 import com.roko.core.domain.util.Result
 
 
@@ -13,4 +14,6 @@ interface ChatService {
     suspend fun getChats(): Result<List<Chat>, DataError.Remote>
 
     suspend fun getChatById(chatId: String): Result<Chat, DataError.Remote>
+
+    suspend fun leaveChat(chatId: String): EmptyResult<DataError.Remote>
 }

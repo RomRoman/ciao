@@ -5,10 +5,13 @@ import com.roko.chat.data.dto.request.CreateChatRequest
 import com.roko.chat.data.mappers.toDomain
 import com.roko.chat.domain.chat.ChatService
 import com.roko.chat.domain.models.Chat
+import com.roko.core.data.networking.delete
 import com.roko.core.data.networking.get
 import com.roko.core.data.networking.post
 import com.roko.core.domain.util.DataError
+import com.roko.core.domain.util.EmptyResult
 import com.roko.core.domain.util.Result
+import com.roko.core.domain.util.asEmptyResult
 import com.roko.core.domain.util.map
 import io.ktor.client.HttpClient
 
@@ -37,5 +40,11 @@ class KtorChatService(
         return httpClient.get<ChatDto>(
             route = "/chat/$chatId"
         ).map { it.toDomain() }
+    }
+
+    override suspend fun leaveChat(chatId: String): EmptyResult<DataError.Remote> {
+        return httpClient.delete<Unit>(
+            route = "/chat/$chatId/leave"
+        ).asEmptyResult()
     }
 }
