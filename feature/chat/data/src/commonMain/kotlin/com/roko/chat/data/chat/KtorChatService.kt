@@ -23,7 +23,7 @@ class KtorChatService(
         return httpClient.post<CreateChatRequest, ChatDto>(
             route = "/chat",
             body = CreateChatRequest(
-                otherParticipantsIds = otherUserIds
+                otherUserIds = otherUserIds
             )
         ).map { it.toDomain() }
     }

@@ -1,6 +1,6 @@
 plugins {
     alias(libs.plugins.convention.kmp.library)
-    alias(libs.plugins.room)
+    alias(libs.plugins.convention.room)
     alias(libs.plugins.android.lint)
 }
 
@@ -22,7 +22,6 @@ kotlin {
             dependencies {
                 implementation(libs.kotlin.stdlib)
                 // Add KMP dependencies here
-                implementation(libs.androidx.room.runtime)
             }
         }
 

@@ -87,8 +87,14 @@ fun ChatDetailRoot(
     ChatDetailScreen(
         state = state,
         isDetailPresent = isDetailPresent,
-        onAction = viewModel::onAction,
-        snackbarState = snackbarState
+        snackbarState = snackbarState,
+        onAction = { action ->
+            when (action) {
+                is ChatDetailAction.OnBackClick -> onBack()
+                else -> Unit
+            }
+            viewModel.onAction(action)
+        },
     )
 }
 

@@ -4,5 +4,5 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class CreateChatRequest(
-    val otherParticipantsIds: List<String>
+    val otherUserIds: List<String>
 )

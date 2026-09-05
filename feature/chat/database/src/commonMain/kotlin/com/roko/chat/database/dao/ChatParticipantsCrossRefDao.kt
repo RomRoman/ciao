@@ -1,11 +1,13 @@
 package com.roko.chat.database.dao
 
+import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
 import com.roko.chat.database.entities.ChatParticipantCrossRef
 import com.roko.chat.database.entities.ChatParticipantEntity
 
+@Dao
 interface ChatParticipantsCrossRefDao {
 
     @Upsert

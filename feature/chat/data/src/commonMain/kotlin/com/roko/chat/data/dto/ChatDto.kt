@@ -6,6 +6,6 @@ import kotlinx.serialization.Serializable
 data class ChatDto(
     val id: String,
     val participants: List<ChatParticipantDto>,
-    val lastActiveAt: String,
+    val lastActivityAt: String,
     val lastMessage: ChatMessageDto?
 )

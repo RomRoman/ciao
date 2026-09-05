@@ -23,7 +23,7 @@ interface ChatMessageDao {
     suspend fun deleteMessageById(messageIds: List<String>)
 
     @Query("SELECT * FROM chatmessageentity WHERE chatId = :chatId ORDER BY timestamp DESC")
-    fun getMessagesByChatId(chatId: String): Flow<List<ChatMessageDao>>
+    fun getMessagesByChatId(chatId: String): Flow<List<ChatMessageEntity>>
 
     @Query("SELECT * FROM chatmessageentity WHERE messageId = :messageId")
     suspend fun getMessageById(messageId: String): ChatMessageEntity?

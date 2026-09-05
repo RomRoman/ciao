@@ -18,7 +18,7 @@ typealias DomainMessageWithSender = MessageWithSender
 fun ChatDto.toDomain() = Chat(
     id = id,
     participants = participants.map { it.toDomain() },
-    lastActiveAt = Instant.parse(lastActiveAt),
+    lastActiveAt = Instant.parse(lastActivityAt),
     lastMessage = lastMessage?.toDomain()
 )
 
