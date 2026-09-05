@@ -33,12 +33,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ciao.feature.chat.presentation.generated.resources.Res
+import ciao.feature.chat.presentation.generated.resources.no_chat_selected
+import ciao.feature.chat.presentation.generated.resources.selected_a_chat
 import com.roko.chat.domain.models.ChatMessage
 import com.roko.chat.domain.models.ChatMessageDeliveryStatus
 import com.roko.chat.presentation.chat_detail.components.ChatDetailHeader
 import com.roko.chat.presentation.chat_detail.components.MessageBox
 import com.roko.chat.presentation.chat_detail.components.MessageList
 import com.roko.chat.presentation.components.ChatHeader
+import com.roko.chat.presentation.components.EmptyListSection
 import com.roko.chat.presentation.models.ChatUi
 import com.roko.chat.presentation.models.MessageUi
 import com.roko.core.presentation.util.ObserveAsEvents
@@ -48,6 +52,7 @@ import com.roko.core.presentation.util.currentDeviceConfiguration
 import com.roko.designsystem.components.avatar.ChatParticipantUi
 import com.roko.designsystem.theme.CiaoTheme
 import com.roko.designsystem.theme.extended
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.random.Random
@@ -136,74 +141,82 @@ fun ChatDetailScreen(
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                DynamicRoundedCornerBox(
+                DynamicRoundedCornerColumn(
                     isCornersRounded = configuration.isWideScreen,
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
                 ) {
-                    ChatHeader {
-                        ChatDetailHeader(
-                            chatUi = state.chatUi,
-                            isDetailPresent = isDetailPresent,
-                            isChatOptionsDropDownOpen = state.isChatOptionsOpen,
-                            onChatOptionsClick = {
-                                onAction(ChatDetailAction.OnChatOptionsClick)
+                    if (state.chatUi == null) {
+                        EmptyListSection(
+                            title = stringResource(Res.string.no_chat_selected),
+                            description = stringResource(Res.string.selected_a_chat),
+                            modifier = Modifier
+                                .fillMaxSize()
+                        )
+                    } else {
+                        ChatHeader {
+                            ChatDetailHeader(
+                                chatUi = state.chatUi,
+                                isDetailPresent = isDetailPresent,
+                                isChatOptionsDropDownOpen = state.isChatOptionsOpen,
+                                onChatOptionsClick = {
+                                    onAction(ChatDetailAction.OnChatOptionsClick)
+                                },
+                                onDismissChatOptions = {
+                                    onAction(ChatDetailAction.OnDismissChatOptions)
+                                },
+                                onManageChatClick = {
+                                    onAction(ChatDetailAction.OnChatMembersClick)
+                                },
+                                onLeaveChatClick = {
+                                    onAction(ChatDetailAction.OnLeaveChatClick)
+                                },
+                                onBackClick = {
+                                    onAction(ChatDetailAction.OnBackClick)
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+
+                            )
+                        }
+                        MessageList(
+                            messages = state.messages,
+                            listState = messageListState,
+                            onMessageLongClick = { message ->
+                                onAction(ChatDetailAction.OnMessageLongClick(message))
                             },
-                            onDismissChatOptions = {
+                            onMessageRetryClick = { message ->
+                                onAction(ChatDetailAction.OnRetryClick(message))
+                            },
+                            onDismissMessageMenuClick = {
                                 onAction(ChatDetailAction.OnDismissChatOptions)
                             },
-                            onManageChatClick = {
-                                onAction(ChatDetailAction.OnChatMembersClick)
-                            },
-                            onLeaveChatClick = {
-                                onAction(ChatDetailAction.OnLeaveChatClick)
-                            },
-                            onBackClick = {
-                                onAction(ChatDetailAction.OnBackClick)
+                            onDeleteMessageClick = { message ->
+                                onAction(ChatDetailAction.OnDeleteMessageClick(message))
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-
+                                .weight(1f)
                         )
-                    }
-                    MessageList(
-                        messages = state.messages,
-                        listState = messageListState,
-                        onMessageLongClick = { message ->
-                            onAction(ChatDetailAction.OnMessageLongClick(message))
-                        },
-                        onMessageRetryClick = { message ->
-                            onAction(ChatDetailAction.OnRetryClick(message))
-                        },
-                        onDismissMessageMenuClick = {
-                            onAction(ChatDetailAction.OnDismissChatOptions)
-                        },
-                        onDeleteMessageClick = { message ->
-                            onAction(ChatDetailAction.OnDeleteMessageClick(message))
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
-                    )
-
-                    AnimatedVisibility(
-                        visible = !configuration.isWideScreen && state.chatUi != null
-                    ) {
-                        MessageBox(
-                            messageTextFieldState = state.messageTextFieldState,
-                            isTextInputEnabled = true,
-                            connectionState = state.connectionState,
-                            onSendClick = {
-                                onAction(ChatDetailAction.OnSendMessageClick)
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(
-                                    vertical = 8.dp,
-                                    horizontal = 16.dp
-                                )
-                        )
+                        AnimatedVisibility(
+                            visible = !configuration.isWideScreen
+                        ) {
+                            MessageBox(
+                                messageTextFieldState = state.messageTextFieldState,
+                                isTextInputEnabled = true,
+                                connectionState = state.connectionState,
+                                onSendClick = {
+                                    onAction(ChatDetailAction.OnSendMessageClick)
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(
+                                        vertical = 8.dp,
+                                        horizontal = 16.dp
+                                    )
+                            )
+                        }
                     }
                 }
 
@@ -214,7 +227,7 @@ fun ChatDetailScreen(
                 AnimatedVisibility(
                     visible = configuration.isWideScreen && state.chatUi != null
                 ) {
-                    DynamicRoundedCornerBox(
+                    DynamicRoundedCornerColumn(
                         isCornersRounded = configuration.isWideScreen
                     ) {
                         MessageBox(
@@ -236,7 +249,7 @@ fun ChatDetailScreen(
 }
 
 @Composable
-fun DynamicRoundedCornerBox(
+fun DynamicRoundedCornerColumn(
     isCornersRounded: Boolean,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit

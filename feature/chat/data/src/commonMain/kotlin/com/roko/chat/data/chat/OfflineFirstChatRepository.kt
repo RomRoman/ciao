@@ -11,6 +11,7 @@ import com.roko.chat.domain.chat.ChatRepository
 import com.roko.chat.domain.chat.ChatService
 import com.roko.chat.domain.models.Chat
 import com.roko.chat.domain.models.ChatInfo
+import com.roko.chat.domain.models.ChatParticipant
 import com.roko.core.domain.util.DataError
 import com.roko.core.domain.util.EmptyResult
 import com.roko.core.domain.util.Result
@@ -62,6 +63,14 @@ class OfflineFirstChatRepository(
                 )
             }
             .map { it.toDomain() }
+    }
+
+    override fun getActiveParticipantsByChatId(chatId: String): Flow<List<ChatParticipant>> {
+        return db.chatDao.getActiveParticipantsByChatId(chatId)
+            .map { participants ->
+                participants.map { it.toDomain() }
+            }
+
     }
 
     override suspend fun fetchChats(): Result<List<Chat>, DataError.Remote> {
@@ -116,6 +125,20 @@ class OfflineFirstChatRepository(
             .leaveChat(chatId)
             .onSuccess {
                 db.chatDao.deleteChatById(chatId)
+            }
+    }
+
+
+    override suspend fun addParticipantsToChat(chatId: String, userIds: List<String>): Result<Chat, DataError.Remote> {
+        return chatService
+            .addParticipantsToChat(chatId, userIds)
+            .onSuccess { serverChat ->
+                db.chatDao.upsertChatWithParticipantsAndCrossRefs(
+                    chat = serverChat.toEntity(),
+                    participants = serverChat.participants.map { it.toEntity() },
+                    participantDao = db.chatParticipantDao,
+                    crossRefDao = db.chatParticipantsCrossRefDao
+                )
             }
     }
 

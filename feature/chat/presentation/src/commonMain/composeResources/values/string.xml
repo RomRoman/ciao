@@ -18,6 +18,8 @@
     <string name="retry">Retry</string>
     <string name="online">Online</string>
     <string name="offline">Offline</string>
+    <string name="no_chat_selected">No chat selected</string>
+    <string name="selected_a_chat">Select a chat to start chatting</string>
     <string name="reconnecting">Reconnecting...</string>
     <string name="network_error">Network error</string>
     <string name="unknown_error">Unknown error</string>

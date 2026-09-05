@@ -105,7 +105,7 @@ fun ManageChatScreen(
                         onAction(ManageChatAction.OnPrimaryActionClick)
                     },
                     enabled = state.selectedChatParticipants.isNotEmpty(),
-                    isLoading = state.isCreatingChat
+                    isLoading = state.isSubmitting
                 )
             },
             secondaryButton = {
@@ -117,7 +117,7 @@ fun ManageChatScreen(
                     style = CiaoButtonStyle.SECONDARY
                 )
             },
-            errorText = state.createChatError?.asString(),
+            errorText = state.submitError?.asString(),
             modifier = Modifier.fillMaxWidth()
 
         )
