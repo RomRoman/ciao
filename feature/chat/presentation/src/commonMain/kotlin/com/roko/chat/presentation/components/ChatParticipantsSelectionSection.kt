@@ -24,6 +24,7 @@ import com.roko.core.presentation.util.currentDeviceConfiguration
 import com.roko.designsystem.components.avatar.AvatarSize
 import com.roko.designsystem.components.avatar.ChatParticipantUi
 import com.roko.designsystem.components.avatar.CiaoAvatarPhoto
+import com.roko.designsystem.components.brand.CiaoHorizontalDivider
 import com.roko.designsystem.theme.CiaoTheme
 import com.roko.designsystem.theme.extended
 import com.roko.designsystem.theme.titleXSmall
@@ -32,6 +33,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 fun ColumnScope.ChatParticipantSelectionSection(
     selectedParticipants: List<ChatParticipantUi>,
+    existingParticipants: List<ChatParticipantUi>,
     modifier: Modifier = Modifier,
     searchResult: ChatParticipantUi? = null
 ) {
@@ -54,6 +56,23 @@ fun ColumnScope.ChatParticipantSelectionSection(
             modifier = Modifier
                 .fillMaxWidth()
         ) {
+            items(
+                items = existingParticipants,
+                key = { "existing_${it.id}" }
+            ) { participantUi ->
+                ChatParticipantListItem(
+                    participantUi = participantUi,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                )
+            }
+
+            if (existingParticipants.isNotEmpty()) {
+                item {
+                    CiaoHorizontalDivider()
+                }
+            }
+
             searchResult?.let {
                 item {
                     ChatParticipantListItem(
@@ -124,6 +143,7 @@ fun ChatParticipantSelectionSectionPreview() {
     CiaoTheme {
         Column {
             ChatParticipantSelectionSection(
+                existingParticipants = emptyList(),
                 selectedParticipants = listOf(createParticipantUi(id = "1", username = "Man 12", initials = "MN")),
             )
         }

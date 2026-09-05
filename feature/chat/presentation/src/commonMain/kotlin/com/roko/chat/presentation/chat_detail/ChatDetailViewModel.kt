@@ -78,8 +78,6 @@ class ChatDetailViewModel(
     fun onAction(action: ChatDetailAction) {
         when (action) {
             is ChatDetailAction.OnSelectedChat -> switchChat(action.chatId)
-            ChatDetailAction.OnBackClick -> TODO()
-            ChatDetailAction.OnChatMembersClick -> TODO()
             ChatDetailAction.OnChatOptionsClick -> onChatOptionsClick()
             is ChatDetailAction.OnDeleteMessageClick -> TODO()
             ChatDetailAction.OnDismissChatOptions -> onDismissChatOptions()
@@ -89,6 +87,7 @@ class ChatDetailViewModel(
             is ChatDetailAction.OnRetryClick -> TODO()
             ChatDetailAction.OnScrollToTop -> TODO()
             ChatDetailAction.OnSendMessageClick -> TODO()
+            else -> Unit
         }
     }
 

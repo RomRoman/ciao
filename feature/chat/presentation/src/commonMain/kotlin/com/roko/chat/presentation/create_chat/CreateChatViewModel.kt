@@ -9,6 +9,8 @@ import ciao.feature.chat.presentation.generated.resources.Res
 import ciao.feature.chat.presentation.generated.resources.error_participant_not_found
 import com.roko.chat.domain.chat.ChatParticipantService
 import com.roko.chat.domain.chat.ChatRepository
+import com.roko.chat.presentation.manage_chat.ManageChatAction
+import com.roko.chat.presentation.manage_chat.ManageChatState
 import com.roko.chat.presentation.mappers.toUi
 import com.roko.core.domain.util.DataError
 import com.roko.core.domain.util.onFailure
@@ -47,7 +49,7 @@ class CreateChatViewModel(
         }
 
     val queryTextFieldState = TextFieldState()
-    private val _state = MutableStateFlow(CreateChatState())
+    private val _state = MutableStateFlow(ManageChatState())
     val state = _state
         .onStart {
             if (!hasLoadedInitialData) {
@@ -58,13 +60,13 @@ class CreateChatViewModel(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000L),
-            initialValue = CreateChatState()
+            initialValue = ManageChatState()
         )
 
-    fun onAction(action: CreateChatAction) {
+    fun onAction(action: ManageChatAction) {
         when (action) {
-            CreateChatAction.OnAddClick -> addParticipant()
-            CreateChatAction.OnCreateChatClick -> createChat()
+            ManageChatAction.OnAddClick -> addParticipant()
+            ManageChatAction.OnPrimaryActionClick -> createChat()
             else -> Unit
         }
     }
