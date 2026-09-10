@@ -1,0 +1,6 @@
+language = Objective-C
+package = paltform.Network
+modules = Network
+
+compilerOpts = -framework Network
+linkerOpts = -framework Network
