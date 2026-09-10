@@ -1,5 +1,6 @@
 package com.roko.chat.database
 
+import androidx.room.ConstructedBy
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.roko.chat.database.dao.ChatDao
@@ -24,6 +25,7 @@ import com.roko.chat.database.view.LastMessageView
     ],
     version = 1
 )
+@ConstructedBy(CiaoChatDatabaseConstructor::class)
 abstract class CiaoChatDatabase: RoomDatabase() {
     abstract val chatDao: ChatDao
     abstract val chatParticipantDao: ChatParticipantDao
