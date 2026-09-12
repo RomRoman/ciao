@@ -1,6 +1,8 @@
 package com.roko.chat.data.mappers
 
 import com.roko.chat.data.dto.ChatMessageDto
+import com.roko.chat.data.dto.websocket.IncomingWebSocketDto
+import com.roko.chat.data.dto.websocket.OutgoingWebSocketDto
 import com.roko.chat.database.entities.ChatMessageEntity
 import com.roko.chat.database.view.LastMessageView
 import com.roko.chat.domain.models.ChatMessage
@@ -50,4 +52,19 @@ fun ChatMessage.toLastMessageView() = LastMessageView(
     content = content,
     timestamp = createdAt.toEpochMilliseconds(),
     deliveryStatus = deliveryStatus.name
+)
+
+fun ChatMessage.toNewMessage() = OutgoingWebSocketDto.NewMessage(
+    messageId = id,
+    chatId = chatId,
+    content = content,
+)
+
+fun IncomingWebSocketDto.NewMessageDto.toEntity() = ChatMessageEntity(
+    messageId = id,
+    chatId = chatId,
+    senderId = senderId,
+    content = content,
+    timestamp = Instant.parse(createdAt).toEpochMilliseconds(),
+    deliveryStatus = ChatMessageDeliveryStatus.SENT.name
 )

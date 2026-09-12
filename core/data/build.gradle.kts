@@ -27,6 +27,8 @@ kotlin {
                 implementation(libs.bundles.ktor.common)
                 implementation(libs.touchlab.kermit)
                 implementation(libs.koin.core)
+                implementation(libs.androidx.room.runtime)
+                implementation(libs.sqlite.bundled)
 
                 implementation(libs.datastore)
                 implementation(libs.datastore.preferences)

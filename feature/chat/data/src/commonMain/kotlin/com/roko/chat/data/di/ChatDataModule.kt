@@ -4,11 +4,17 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.roko.chat.data.chat.KtorChatParticipantService
 import com.roko.chat.data.chat.KtorChatService
 import com.roko.chat.data.chat.OfflineFirstChatRepository
+import com.roko.chat.data.chat.WebSocketChatConnectionClient
+import com.roko.chat.data.message.OfflineFirstMessageRepository
+import com.roko.chat.data.network.KtorWebSocketConnector
 import com.roko.chat.database.CiaoChatDatabase
 import com.roko.chat.database.DatabaseFactory
+import com.roko.chat.domain.chat.ChatConnectionClient
 import com.roko.chat.domain.chat.ChatParticipantService
 import com.roko.chat.domain.chat.ChatRepository
 import com.roko.chat.domain.chat.ChatService
+import com.roko.chat.domain.message.MessageRepository
+import kotlinx.serialization.json.Json
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
@@ -22,6 +28,14 @@ val chatDataModule = module {
     singleOf(::KtorChatParticipantService) bind ChatParticipantService::class
     singleOf(::KtorChatService) bind ChatService::class
     singleOf(::OfflineFirstChatRepository) bind ChatRepository::class
+    singleOf(::OfflineFirstMessageRepository) bind MessageRepository::class
+    singleOf(::WebSocketChatConnectionClient) bind ChatConnectionClient::class
+    singleOf(::KtorWebSocketConnector)
+    single {
+        Json {
+            ignoreUnknownKeys = true
+        }
+    }
     single<CiaoChatDatabase> {
         get<DatabaseFactory>()
             .create()
