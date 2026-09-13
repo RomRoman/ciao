@@ -75,6 +75,7 @@ fun ChatDetailRoot(
             is ChatDetailEvent.OnError -> {
                 snackbarState.showSnackbar(event.error.asStringAsync())
             }
+            ChatDetailEvent.OnNewMessage -> TODO("No autoscroll to bottom implementation")
         }
     }
 
