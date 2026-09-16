@@ -8,14 +8,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -24,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -52,6 +52,8 @@ import com.roko.core.presentation.util.currentDeviceConfiguration
 import com.roko.designsystem.components.avatar.ChatParticipantUi
 import com.roko.designsystem.theme.CiaoTheme
 import com.roko.designsystem.theme.extended
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
@@ -83,16 +85,23 @@ fun ChatDetailRoot(
         viewModel.onAction(ChatDetailAction.OnSelectedChat(chatId))
     }
 
+    val scope = rememberCoroutineScope()
     BackHandler(
         enabled = !isDetailPresent
     ) {
-        viewModel.onAction(ChatDetailAction.OnSelectedChat(null))
+        scope.launch {
+            // Add artificial delay to prevent detail back animation from showing
+            // an unselected chat the moment we go back
+            delay(300)
+            viewModel.onAction(ChatDetailAction.OnSelectedChat(null))
+        }
         onBack()
     }
 
 
     ChatDetailScreen(
         state = state,
+        messageTextFieldState = viewModel.messageTextFieldState,
         isDetailPresent = isDetailPresent,
         snackbarState = snackbarState,
         onAction = { action ->
@@ -109,6 +118,7 @@ fun ChatDetailRoot(
 @Composable
 fun ChatDetailScreen(
     state: ChatDetailState,
+    messageTextFieldState: TextFieldState,
     isDetailPresent: Boolean,
     snackbarState: SnackbarHostState,
     onAction: (ChatDetailAction) -> Unit,
@@ -120,7 +130,6 @@ fun ChatDetailScreen(
     Scaffold(
         modifier = Modifier
             .fillMaxSize(),
-        contentWindowInsets = WindowInsets.safeDrawing,
         containerColor = if (!configuration.isWideScreen) {
             MaterialTheme.colorScheme.surface
         } else {
@@ -204,8 +213,8 @@ fun ChatDetailScreen(
                             visible = !configuration.isWideScreen
                         ) {
                             MessageBox(
-                                messageTextFieldState = state.messageTextFieldState,
-                                isTextInputEnabled = true,
+                                messageTextFieldState = messageTextFieldState,
+                                isSendButtonEnabled = state.canSendMessage,
                                 connectionState = state.connectionState,
                                 onSendClick = {
                                     onAction(ChatDetailAction.OnSendMessageClick)
@@ -232,8 +241,8 @@ fun ChatDetailScreen(
                         isCornersRounded = configuration.isWideScreen
                     ) {
                         MessageBox(
-                            messageTextFieldState = state.messageTextFieldState,
-                            isTextInputEnabled = true,
+                            messageTextFieldState = messageTextFieldState,
+                            isSendButtonEnabled = state.canSendMessage,
                             connectionState = state.connectionState,
                             onSendClick = {
                                 onAction(ChatDetailAction.OnSendMessageClick)
@@ -277,6 +286,7 @@ private fun ChatDetailEmptyPreview() {
     CiaoTheme {
         ChatDetailScreen(
             state = ChatDetailState(),
+            messageTextFieldState = remember { TextFieldState() },
             isDetailPresent = false,
             onAction = { },
             snackbarState = remember { SnackbarHostState() }
@@ -354,6 +364,7 @@ private fun ChatDetailMessagesPreview() {
                     }
                 }
             ),
+            messageTextFieldState = remember { TextFieldState() },
             isDetailPresent = false,
             onAction = { },
             snackbarState = remember { SnackbarHostState() }

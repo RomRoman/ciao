@@ -37,7 +37,7 @@ import ciao.core.designsystem.generated.resources.Res as DesignRes
 @Composable
 fun MessageBox(
     messageTextFieldState: TextFieldState,
-    isTextInputEnabled: Boolean,
+    isSendButtonEnabled: Boolean,
     connectionState: ConnectionState,
     onSendClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -47,7 +47,6 @@ fun MessageBox(
         state = messageTextFieldState,
         modifier = modifier,
         placeHolder = stringResource(Res.string.send_a_message),
-        enabled = isTextInputEnabled,
         keyboardOptions = KeyboardOptions(
             imeAction = ImeAction.Send
         ),
@@ -75,7 +74,7 @@ fun MessageBox(
             CiaoButton(
                 text = stringResource(Res.string.send),
                 onClick = onSendClick,
-                enabled = isTextInputEnabled && isConnected
+                enabled = isSendButtonEnabled
             )
         }
     )
@@ -92,7 +91,7 @@ private fun MessageBoxPreview() {
         ) {
             MessageBox(
                 messageTextFieldState = rememberTextFieldState(),
-                isTextInputEnabled = true,
+                isSendButtonEnabled = true,
                 connectionState = ConnectionState.DISCONNECTED,
                 onSendClick = {},
                 modifier = Modifier

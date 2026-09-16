@@ -47,7 +47,7 @@ class ChatListViewModel(
     fun onAction(action: ChatListAction) {
         when (action) {
             is ChatListAction.OnChatSelected -> {
-                _state.update { it.copy(selectedChatId = action.chat.id) }
+                _state.update { it.copy(selectedChatId = action.chatId) }
             }
             else -> Unit
         }

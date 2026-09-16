@@ -47,9 +47,7 @@ fun LocalUserMessage(
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
     ) {
-        Box(
-            Modifier.weight(1f)
-        ) {
+        Box {
             CiaoChatBubble(
                 messageContent = message.content,
                 sender = stringResource(Res.string.you),

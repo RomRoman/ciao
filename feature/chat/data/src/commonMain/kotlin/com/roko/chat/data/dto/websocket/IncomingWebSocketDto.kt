@@ -10,9 +10,7 @@ enum class IncomingWebSocketType {
 }
 
 @Serializable
-sealed class IncomingWebSocketDto(
-    val type: IncomingWebSocketType
-) {
+sealed interface IncomingWebSocketDto {
 
     @Serializable
     data class NewMessageDto(
@@ -20,24 +18,28 @@ sealed class IncomingWebSocketDto(
         val chatId: String,
         val senderId: String,
         val createdAt: String,
-        val content: String
-    ): IncomingWebSocketDto(IncomingWebSocketType.NEW_MESSAGE)
+        val content: String,
+        val type: IncomingWebSocketType = IncomingWebSocketType.NEW_MESSAGE
+    ): IncomingWebSocketDto
 
     @Serializable
     data class MessageDeletedDto(
         val messageId: String,
-        val chatId: String
-    ): IncomingWebSocketDto(IncomingWebSocketType.MESSAGE_DELETED)
+        val chatId: String,
+        val type: IncomingWebSocketType = IncomingWebSocketType.MESSAGE_DELETED
+    ): IncomingWebSocketDto
 
     @Serializable
     data class ProfilePictureUpdatedDto(
         val userId: String,
-        val newUrl: String?
-    ): IncomingWebSocketDto(IncomingWebSocketType.PROFILE_PICTURE_UPDATED)
+        val newUrl: String?,
+        val type: IncomingWebSocketType = IncomingWebSocketType.PROFILE_PICTURE_UPDATED
+    ): IncomingWebSocketDto
 
     @Serializable
     data class ChatParticipantsChangedDto(
         val chatId: String,
-    ): IncomingWebSocketDto(IncomingWebSocketType.CHAT_PARTICIPANTS_CHANGED)
+        val type: IncomingWebSocketType = IncomingWebSocketType.CHAT_PARTICIPANTS_CHANGED
+    ): IncomingWebSocketDto
 
 }

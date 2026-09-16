@@ -1,6 +1,5 @@
 package com.roko.chat.presentation.chat_detail
 
-import androidx.compose.foundation.text.input.TextFieldState
 import com.roko.chat.domain.models.ConnectionState
 import com.roko.chat.presentation.models.ChatUi
 import com.roko.chat.presentation.models.MessageUi
@@ -12,7 +11,6 @@ data class ChatDetailState(
     val isLoading: Boolean = false,
     val messages: List<MessageUi> = emptyList(),
     val error: UiText? = null,
-    val messageTextFieldState: TextFieldState = TextFieldState(),
     val canSendMessage: Boolean = false,
     val isPaginationLoading: Boolean = false,
     val paginationError: UiText? = null,

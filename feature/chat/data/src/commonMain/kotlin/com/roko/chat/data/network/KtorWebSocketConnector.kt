@@ -4,11 +4,11 @@ package com.roko.chat.data.network
 
 import com.roko.chat.data.dto.websocket.WebSocketMessageDto
 import com.roko.chat.data.lifecycle.AppLifecycleObserver
-import com.roko.chat.domain.error.ConnectionError
 import com.roko.chat.domain.models.ConnectionState
 import com.roko.core.data.networking.UrlConstants
 import com.roko.core.domain.auth.SessionStorage
 import com.roko.core.domain.logging.CiaoLogger
+import com.roko.core.domain.util.DataError
 import com.roko.core.domain.util.EmptyResult
 import com.roko.core.domain.util.Result
 import com.roko.feature.chat.data.BuildKonfig
@@ -153,10 +153,11 @@ class KtorWebSocketConnector(
         }
     }
 
-    suspend fun sendMessage(message: String): EmptyResult<ConnectionError> {
+    suspend fun sendMessage(message: String): EmptyResult<DataError.Connection> {
         val connectionState = connectionState.value
+
         if (currentSession == null || connectionState != ConnectionState.CONNECTED) {
-            return Result.Failure(ConnectionError.NOT_CONNECTED)
+            return Result.Failure(DataError.Connection.NOT_CONNECTED)
         }
 
         return try {
@@ -165,7 +166,7 @@ class KtorWebSocketConnector(
         } catch (e: Exception) {
             currentCoroutineContext().ensureActive()
             logger.error("Unable to send message", e)
-            Result.Failure(ConnectionError.MESSAGE_SEND_FAILED)
+            Result.Failure(DataError.Connection.MESSAGE_SEND_FAILED)
         }
 
 

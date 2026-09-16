@@ -1,14 +1,17 @@
-@file:OptIn(ExperimentalCoroutinesApi::class)
+@file:OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
 
 package com.roko.chat.presentation.chat_detail
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.roko.chat.domain.chat.ChatConnectionClient
 import com.roko.chat.domain.chat.ChatRepository
 import com.roko.chat.domain.message.MessageRepository
 import com.roko.chat.domain.models.ConnectionState
+import com.roko.chat.domain.models.OutgoingNewMessage
 import com.roko.chat.presentation.mappers.toUi
 import com.roko.core.domain.auth.SessionStorage
 import com.roko.core.domain.util.onFailure
@@ -30,6 +33,8 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 class ChatDetailViewModel(
     private val chatRepository: ChatRepository,
@@ -51,6 +56,14 @@ class ChatDetailViewModel(
                 chatRepository
                     .getChatInfoById(id)
             } else emptyFlow()
+        }
+
+    val messageTextFieldState = TextFieldState()
+
+    private val canSendMessage = snapshotFlow { messageTextFieldState.text.toString() }
+        .map { it.isNotBlank() }
+        .combine(connectionClient.connectionState) { isMessageNotBlank, connectionState ->
+            isMessageNotBlank && connectionState == ConnectionState.CONNECTED
         }
 
     private val _state = MutableStateFlow(ChatDetailState())
@@ -75,6 +88,7 @@ class ChatDetailViewModel(
         .onStart {
             if (!hasLoadedInitialData) {
                 observeConnectionState()
+                observeCanSendMessage()
                 observeChatMessages()
                 hasLoadedInitialData = true
             }
@@ -96,8 +110,31 @@ class ChatDetailViewModel(
             is ChatDetailAction.OnMessageLongClick -> TODO()
             is ChatDetailAction.OnRetryClick -> TODO()
             ChatDetailAction.OnScrollToTop -> TODO()
-            ChatDetailAction.OnSendMessageClick -> TODO()
+            ChatDetailAction.OnSendMessageClick -> sendMessage()
             else -> Unit
+        }
+    }
+
+    private fun sendMessage() {
+        val currentChatId = _chatId.value
+        val content = messageTextFieldState.text.toString().trim()
+        if (content.isBlank() || currentChatId == null) return
+
+        viewModelScope.launch {
+            val message = OutgoingNewMessage(
+                chatId = currentChatId,
+                messageId = Uuid.random().toString(),
+                content = content
+            )
+
+            messageRepository
+                .sendMessage(message)
+                .onSuccess {
+                    messageTextFieldState.clearText()
+                }
+                .onFailure { error ->
+                    eventChannel.send(ChatDetailEvent.OnError(error.toUiText()))
+                }
         }
     }
 
@@ -112,7 +149,7 @@ class ChatDetailViewModel(
             chatRepository
                 .leaveChat(chatId)
                 .onSuccess {
-                    _state.value.messageTextFieldState.clearText()
+                    messageTextFieldState.clearText()
                     _chatId.update { null }
                     _state.update { it.copy(
                         chatUi = null,
@@ -197,6 +234,14 @@ class ChatDetailViewModel(
             if (lastNewId != lastCurrentId && isNearBottom) {
                 eventChannel.send(ChatDetailEvent.OnNewMessage)
             }
+        }.launchIn(viewModelScope)
+    }
+
+    private fun observeCanSendMessage() {
+        canSendMessage.onEach { canSend ->
+            _state.update { it.copy(
+                canSendMessage = canSend
+            ) }
         }.launchIn(viewModelScope)
     }
 

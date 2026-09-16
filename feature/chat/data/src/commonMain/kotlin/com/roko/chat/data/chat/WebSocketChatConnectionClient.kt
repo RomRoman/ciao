@@ -5,18 +5,12 @@ import com.roko.chat.data.dto.websocket.IncomingWebSocketType
 import com.roko.chat.data.dto.websocket.WebSocketMessageDto
 import com.roko.chat.data.mappers.toDomain
 import com.roko.chat.data.mappers.toEntity
-import com.roko.chat.data.mappers.toNewMessage
 import com.roko.chat.data.network.KtorWebSocketConnector
 import com.roko.chat.database.CiaoChatDatabase
 import com.roko.chat.domain.chat.ChatConnectionClient
 import com.roko.chat.domain.chat.ChatRepository
-import com.roko.chat.domain.error.ConnectionError
-import com.roko.chat.domain.message.MessageRepository
 import com.roko.chat.domain.models.ChatMessage
-import com.roko.chat.domain.models.ChatMessageDeliveryStatus
 import com.roko.core.domain.auth.SessionStorage
-import com.roko.core.domain.util.EmptyResult
-import com.roko.core.domain.util.onFailure
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -30,7 +24,6 @@ import kotlinx.serialization.json.Json
 class WebSocketChatConnectionClient(
     private val webSocketConnector: KtorWebSocketConnector,
     private val chatRepository: ChatRepository,
-    private val messageRepository: MessageRepository,
     private val database: CiaoChatDatabase,
     private val sessionStorage: SessionStorage,
     private val json: Json,
@@ -52,25 +45,6 @@ class WebSocketChatConnectionClient(
 
 
     override val connectionState = webSocketConnector.connectionState
-
-    override suspend fun sendChatMessage(message: ChatMessage): EmptyResult<ConnectionError> {
-        val outgoingDto = message.toNewMessage()
-        val webSocketMessage = WebSocketMessageDto(
-            type = outgoingDto.type.name,
-            payload = json.encodeToString(outgoingDto)
-        )
-
-        val rawJsonPayLoad = json.encodeToString(webSocketMessage)
-
-        return webSocketConnector
-            .sendMessage(rawJsonPayLoad)
-            .onFailure { error ->
-                messageRepository.updateMessageDeliveryStatus(
-                    messageId = message.id,
-                    status = ChatMessageDeliveryStatus.FAILED
-                )
-            }
-    }
 
     private fun parseIncomingMessage(message: WebSocketMessageDto): IncomingWebSocketDto? = when(message.type) {
         IncomingWebSocketType.NEW_MESSAGE.name -> {

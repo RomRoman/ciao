@@ -13,6 +13,7 @@ import ciao.core.presentation.generated.resources.error_serialization
 import ciao.core.presentation.generated.resources.error_server
 import ciao.core.presentation.generated.resources.error_service_unavailable
 import ciao.core.presentation.generated.resources.error_too_many_requests
+import ciao.core.presentation.generated.resources.error_unable_to_send_message
 import ciao.core.presentation.generated.resources.error_unauthorized
 import ciao.core.presentation.generated.resources.error_unknown
 import com.roko.core.domain.util.DataError
@@ -35,6 +36,8 @@ fun DataError.toUiText(): UiText {
         DataError.Remote.SERVICE_UNAVAILABLE -> Res.string.error_service_unavailable
         DataError.Remote.SERIALIZATION -> Res.string.error_serialization
         DataError.Remote.UNKNOWN -> Res.string.error_unknown
+        DataError.Connection.NOT_CONNECTED -> Res.string.error_no_internet
+        DataError.Connection.MESSAGE_SEND_FAILED -> Res.string.error_unable_to_send_message
     }
     return UiText.Resource(resource)
 }

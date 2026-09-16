@@ -3,6 +3,7 @@ package com.roko.chat.domain.message
 import com.roko.chat.domain.models.ChatMessage
 import com.roko.chat.domain.models.ChatMessageDeliveryStatus
 import com.roko.chat.domain.models.MessageWithSender
+import com.roko.chat.domain.models.OutgoingNewMessage
 import com.roko.core.domain.util.DataError
 import com.roko.core.domain.util.EmptyResult
 import com.roko.core.domain.util.Result
@@ -21,4 +22,6 @@ interface MessageRepository {
     ): Result<List<ChatMessage>, DataError>
 
     fun getMessagesForChat(chatId: String): Flow<List<MessageWithSender>>
+
+    suspend fun sendMessage(message: OutgoingNewMessage): EmptyResult<DataError>
 }

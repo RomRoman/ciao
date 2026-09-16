@@ -19,6 +19,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -36,7 +37,6 @@ import ciao.feature.chat.presentation.generated.resources.no_chats_subtitle
 import com.roko.chat.presentation.chat_list.components.ChatListHeader
 import com.roko.chat.presentation.chat_list.components.ChatListItemUi
 import com.roko.chat.presentation.components.EmptyListSection
-import com.roko.chat.presentation.models.ChatUi
 import com.roko.designsystem.components.brand.CiaoHorizontalDivider
 import com.roko.designsystem.components.buttons.CiaoFloatingActionButton
 import com.roko.designsystem.components.dialogs.DestructiveConfirmationDialog
@@ -48,7 +48,8 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun ChatListRoot(
-    onChatClick: (ChatUi) -> Unit,
+    selectedChatId: String?,
+    onChatClick: (String?) -> Unit,
     onConfirmLogoutClick: () -> Unit,
     onCreateChatClick: () -> Unit,
     onProfileSettingsClick: () -> Unit,
@@ -57,11 +58,15 @@ fun ChatListRoot(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
+    LaunchedEffect(selectedChatId) {
+        viewModel.onAction(ChatListAction.OnChatSelected(selectedChatId))
+    }
+
     ChatListScreen(
         state = state,
         onAction = { action ->
             when(action) {
-                is ChatListAction.OnChatSelected -> onChatClick(action.chat)
+                is ChatListAction.OnChatSelected -> onChatClick(action.chatId)
                 ChatListAction.OnConfirmLogout -> onConfirmLogoutClick()
                 ChatListAction.OnCreateChatClick -> onCreateChatClick()
                 ChatListAction.OnProfileSettingsClick -> onProfileSettingsClick()
@@ -153,7 +158,7 @@ fun ChatListScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable {
-                                        onAction(ChatListAction.OnChatSelected(chatUi))
+                                        onAction(ChatListAction.OnChatSelected(chatUi.id))
                                     }
                             )
                             CiaoHorizontalDivider()

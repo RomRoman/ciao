@@ -23,6 +23,14 @@ object DateUtils {
         val yesterdayDate = todayDate.minus(1, DateTimeUnit.DAY)
         val currentYear = todayDate.year
 
+        val formattedTime = messageDateTime.format(
+            format = LocalDateTime.Format {
+                amPmHour()
+                char(':')
+                minute()
+                amPmMarker("am", "pm")
+            }
+        )
         val formattedDatetime = messageDateTime.format(
             LocalDateTime.Format {
                 day()
@@ -33,13 +41,13 @@ object DateUtils {
                     year()
                 }
                 char(' ')
-                amPmHour()
+                chars(formattedTime)
             }
         )
 
         return when(messageDateTime.date) {
-            todayDate -> UiText.Resource(Res.string.today)
-            yesterdayDate -> UiText.Resource(Res.string.yesterday)
+            todayDate -> UiText.Resource(Res.string.today, arrayOf(formattedTime))
+            yesterdayDate -> UiText.Resource(Res.string.yesterday, arrayOf(formattedTime))
             else -> UiText.DynamicString(formattedDatetime)
         }
     }
