@@ -4,6 +4,12 @@ import com.roko.chat.domain.models.MessageWithSender
 import com.roko.chat.presentation.models.MessageUi
 import com.roko.chat.presentation.util.DateUtils
 
+fun List<MessageWithSender>.toUiList(localUserId: String): List<MessageUi> {
+    return this
+        .sortedByDescending { it.message.createdAt }
+        .map { it.toUi(localUserId) }
+}
+
 fun MessageWithSender.toUi(localUserId: String): MessageUi = when {
 
     localUserId == this.sender.userId -> MessageUi.LocalUserMessage(

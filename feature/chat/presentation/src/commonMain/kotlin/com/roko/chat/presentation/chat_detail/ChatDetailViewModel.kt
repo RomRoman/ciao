@@ -10,11 +10,15 @@ import androidx.lifecycle.viewModelScope
 import com.roko.chat.domain.chat.ChatConnectionClient
 import com.roko.chat.domain.chat.ChatRepository
 import com.roko.chat.domain.message.MessageRepository
+import com.roko.chat.domain.models.ChatMessage
 import com.roko.chat.domain.models.ConnectionState
 import com.roko.chat.domain.models.OutgoingNewMessage
 import com.roko.chat.presentation.mappers.toUi
+import com.roko.chat.presentation.mappers.toUiList
 import com.roko.chat.presentation.models.MessageUi
 import com.roko.core.domain.auth.SessionStorage
+import com.roko.core.domain.util.DataErrorException
+import com.roko.core.domain.util.Paginator
 import com.roko.core.domain.util.onFailure
 import com.roko.core.domain.util.onSuccess
 import com.roko.core.presentation.util.toUiText
@@ -49,9 +53,18 @@ class ChatDetailViewModel(
     private val eventChannel = Channel<ChatDetailEvent>()
     val events = eventChannel.receiveAsFlow()
 
+    private var currentPaginator: Paginator<String?, ChatMessage>? = null
+
     private val _chatId = MutableStateFlow<String?>(null)
 
     private val chatInfoFlow = _chatId
+        .onEach { chatId ->
+            if (chatId != null) {
+                setupPaginatorForChat(chatId)
+            } else {
+                currentPaginator = null
+            }
+        }
         .flatMapLatest { id ->
             if (id != null) {
                 chatRepository
@@ -77,7 +90,7 @@ class ChatDetailViewModel(
         if (authInfo == null) return@combine ChatDetailState()
         currentState.copy(
             chatUi = chatInfo.chat.toUi(authInfo.user.id),
-            messages = chatInfo.messages.map { it.toUi(authInfo.user.id) }
+            messages = chatInfo.messages.toUiList(authInfo.user.id)
         )
     }
 
@@ -101,6 +114,49 @@ class ChatDetailViewModel(
             initialValue = ChatDetailState()
         )
 
+    private fun setupPaginatorForChat(chatId: String) {
+        currentPaginator = Paginator(
+            initialKey = null,
+            onLoadUpdated = { isLoading ->
+                _state.update { it.copy(
+                    isPaginationLoading = isLoading
+                ) }
+            },
+            onRequest = { beforeTimestamp ->
+                messageRepository.fetchMessages(chatId, beforeTimestamp)
+            },
+            getNextKey = { messages ->
+                messages.minOfOrNull { it.createdAt }?.toString()
+            },
+            onError = { throwable ->
+                if (throwable is DataErrorException) {
+                    _state.update { it.copy(
+                        paginationError = throwable.error.toUiText()
+                    ) }
+                }
+            },
+            onSuccess = { messages, _ ->
+                _state.update { it.copy(
+                    endReached = messages.isEmpty(),
+                    paginationError = null
+                ) }
+            }
+        )
+
+        _state.update { it.copy(
+            endReached = false,
+            isPaginationLoading = false
+        ) }
+
+        loadNextItems()
+    }
+
+    private fun loadNextItems() {
+        viewModelScope.launch {
+            currentPaginator?.loadNextItems()
+        }
+    }
+
     fun onAction(action: ChatDetailAction) {
         when (action) {
             is ChatDetailAction.OnSelectedChat -> switchChat(action.chatId)
@@ -111,11 +167,16 @@ class ChatDetailViewModel(
             ChatDetailAction.OnLeaveChatClick -> onLeaveChatClick()
             is ChatDetailAction.OnMessageLongClick -> onMessageLongClick(action.message)
             is ChatDetailAction.OnRetryClick -> retryMessage(action.message)
-            ChatDetailAction.OnScrollToTop -> TODO()
+            ChatDetailAction.OnScrollToTop -> onScrollToTop()
             ChatDetailAction.OnSendMessageClick -> sendMessage()
+            ChatDetailAction.OnRetryPaginationClick -> retryPagination()
             else -> Unit
         }
     }
+
+    private fun retryPagination() = loadNextItems()
+
+    private fun onScrollToTop() = loadNextItems()
 
     private fun onMessageLongClick(message: MessageUi.LocalUserMessage) {
         _state.update { it.copy(
@@ -228,12 +289,7 @@ class ChatDetailViewModel(
            .connectionState
            .onEach { connectionState ->
                if (connectionState == ConnectionState.CONNECTED) {
-                   _chatId.value?.let {
-                       messageRepository.fetchMessages(
-                           chatId = it,
-                           before = null
-                       )
-                   }
+                   currentPaginator?.loadNextItems()
                }
 
                _state.update { it.copy(

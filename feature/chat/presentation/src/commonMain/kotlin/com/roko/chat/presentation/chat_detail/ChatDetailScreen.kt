@@ -41,6 +41,7 @@ import com.roko.chat.domain.models.ChatMessageDeliveryStatus
 import com.roko.chat.presentation.chat_detail.components.ChatDetailHeader
 import com.roko.chat.presentation.chat_detail.components.MessageBox
 import com.roko.chat.presentation.chat_detail.components.MessageList
+import com.roko.chat.presentation.chat_detail.components.PaginationScrollListener
 import com.roko.chat.presentation.components.ChatHeader
 import com.roko.chat.presentation.components.EmptyListSection
 import com.roko.chat.presentation.models.ChatUi
@@ -127,6 +128,21 @@ fun ChatDetailScreen(
     val configuration = currentDeviceConfiguration()
     val messageListState = rememberLazyListState()
 
+    val messageItemCount = remember(state.messages) {
+        state.messages.filterNot { it is MessageUi.DateSeparator }.size
+    }
+
+    PaginationScrollListener(
+        lazyListState = messageListState,
+        itemCount = messageItemCount,
+        isPaginationLoading = state.isPaginationLoading,
+        isEndReached = state.endReached,
+        onNearTop = {
+            onAction(ChatDetailAction.OnScrollToTop)
+        },
+
+    )
+
     Scaffold(
         modifier = Modifier
             .fillMaxSize(),
@@ -194,6 +210,8 @@ fun ChatDetailScreen(
                             messages = state.messages,
                             listState = messageListState,
                             messageWithOpenMenu = state.messageWithOpenMenu,
+                            isPaginationLoading = state.isPaginationLoading,
+                            paginationError = state.paginationError?.asString(),
                             onMessageLongClick = { message ->
                                 onAction(ChatDetailAction.OnMessageLongClick(message))
                             },
@@ -205,6 +223,9 @@ fun ChatDetailScreen(
                             },
                             onDeleteMessageClick = { message ->
                                 onAction(ChatDetailAction.OnDeleteMessageClick(message))
+                            },
+                            onRetryPaginationClick = {
+                                onAction(ChatDetailAction.OnRetryPaginationClick)
                             },
                             modifier = Modifier
                                 .fillMaxWidth()

@@ -15,5 +15,6 @@ sealed interface ChatDetailAction {
     data object OnChatOptionsClick: ChatDetailAction
     data object OnChatMembersClick: ChatDetailAction
     data object OnLeaveChatClick: ChatDetailAction
+    data object OnRetryPaginationClick: ChatDetailAction
 
 }
