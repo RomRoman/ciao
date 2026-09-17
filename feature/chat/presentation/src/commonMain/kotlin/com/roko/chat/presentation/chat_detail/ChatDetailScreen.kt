@@ -193,6 +193,7 @@ fun ChatDetailScreen(
                         MessageList(
                             messages = state.messages,
                             listState = messageListState,
+                            messageWithOpenMenu = state.messageWithOpenMenu,
                             onMessageLongClick = { message ->
                                 onAction(ChatDetailAction.OnMessageLongClick(message))
                             },
@@ -347,7 +348,6 @@ private fun ChatDetailMessagesPreview() {
                             id = it.toString(),
                             content = "Hello , hru?",
                             deliveryStatus = ChatMessageDeliveryStatus.SENT,
-                            isMenuOpen = false,
                             formattedSentTime = UiText.DynamicString("Friday, Aug 21")
                         )
                     } else {

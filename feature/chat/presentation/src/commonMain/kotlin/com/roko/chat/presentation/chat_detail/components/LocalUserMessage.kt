@@ -35,6 +35,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 fun LocalUserMessage(
     message: MessageUi.LocalUserMessage,
+    messageWithOpenMenu: MessageUi.LocalUserMessage?,
     onMessageLongClick: () -> Unit,
     onDismissMessageMenu: () -> Unit,
     onDeleteClick: () -> Unit,
@@ -64,7 +65,7 @@ fun LocalUserMessage(
             )
 
             CiaoDropDownMenu(
-                isOpen = message.isMenuOpen,
+                isOpen = messageWithOpenMenu?.id == message.id,
                 onDismiss = onDismissMessageMenu,
                 items = listOf(
                     DropDownItem(
@@ -101,8 +102,8 @@ private fun LocalUserMessagePreview() {
                 content = "This first message from other participant",
                 formattedSentTime = UiText.DynamicString("12.07 13:32"),
                 deliveryStatus = ChatMessageDeliveryStatus.FAILED,
-                isMenuOpen = false
             ),
+            messageWithOpenMenu = null,
             onMessageLongClick = { },
             onDeleteClick = { },
             onDismissMessageMenu = { },

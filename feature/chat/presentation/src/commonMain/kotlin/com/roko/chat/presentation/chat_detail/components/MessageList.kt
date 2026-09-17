@@ -31,6 +31,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 fun MessageList(
     messages: List<MessageUi>,
     listState: LazyListState,
+    messageWithOpenMenu: MessageUi.LocalUserMessage?,
     onMessageLongClick: (MessageUi.LocalUserMessage) -> Unit,
     onMessageRetryClick: (MessageUi.LocalUserMessage) -> Unit,
     onDeleteMessageClick: (MessageUi.LocalUserMessage) -> Unit,
@@ -62,6 +63,7 @@ fun MessageList(
             ) { message ->
                 MessageListItemUi(
                     messageUi = message,
+                    messageWithOpenMenu = messageWithOpenMenu,
                     onMessageLongClick = onMessageLongClick,
                     onDismissMessageMenuClick = onDismissMessageMenuClick,
                     onDeleteClick = onDeleteMessageClick,
@@ -99,7 +101,6 @@ private fun MessageListPreview() {
                         id = "12",
                         content = "Hi",
                         deliveryStatus = ChatMessageDeliveryStatus.SENT,
-                        isMenuOpen = false,
                         formattedSentTime = UiText.DynamicString("12.08 13:24")
                     ),
                     MessageUi.OtherUserMessage(
@@ -113,6 +114,7 @@ private fun MessageListPreview() {
                         )
                     ),
                 ),
+                messageWithOpenMenu = null,
                 listState = rememberLazyListState(),
                 onMessageLongClick = {},
                 onMessageRetryClick = {},

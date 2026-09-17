@@ -27,6 +27,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 @Composable
 fun MessageListItemUi(
     messageUi: MessageUi,
+    messageWithOpenMenu: MessageUi.LocalUserMessage?,
     onMessageLongClick: (MessageUi.LocalUserMessage) -> Unit,
     onDismissMessageMenuClick: () -> Unit,
     onDeleteClick: (MessageUi.LocalUserMessage) -> Unit,
@@ -45,6 +46,7 @@ fun MessageListItemUi(
             is MessageUi.LocalUserMessage -> {
                 LocalUserMessage(
                     message = messageUi,
+                    messageWithOpenMenu = messageWithOpenMenu,
                     onMessageLongClick = { onMessageLongClick(messageUi) },
                     onDeleteClick = { onDeleteClick(messageUi) },
                     onDismissMessageMenu = onDismissMessageMenuClick,
@@ -105,6 +107,7 @@ private fun MessageListItemUiPreview() {
                 onDismissMessageMenuClick = { },
                 onDeleteClick = { },
                 onRetryClick = { },
+                messageWithOpenMenu = null
             )
             Spacer(Modifier.height(8.dp))
             MessageListItemUi(
@@ -113,12 +116,12 @@ private fun MessageListItemUiPreview() {
                     content = "This firs message ",
                     formattedSentTime = UiText.DynamicString("12.07 13:32"),
                     deliveryStatus = ChatMessageDeliveryStatus.FAILED,
-                    isMenuOpen = false
                 ),
                 onMessageLongClick = { },
                 onDismissMessageMenuClick = { },
                 onDeleteClick = { },
                 onRetryClick = { },
+                messageWithOpenMenu = null
             )
         }
     }
