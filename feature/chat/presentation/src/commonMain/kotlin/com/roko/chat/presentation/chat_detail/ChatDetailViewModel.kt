@@ -13,6 +13,7 @@ import com.roko.chat.domain.message.MessageRepository
 import com.roko.chat.domain.models.ConnectionState
 import com.roko.chat.domain.models.OutgoingNewMessage
 import com.roko.chat.presentation.mappers.toUi
+import com.roko.chat.presentation.models.MessageUi
 import com.roko.core.domain.auth.SessionStorage
 import com.roko.core.domain.util.onFailure
 import com.roko.core.domain.util.onSuccess
@@ -40,7 +41,7 @@ class ChatDetailViewModel(
     private val chatRepository: ChatRepository,
     private val messageRepository: MessageRepository,
     private val connectionClient: ChatConnectionClient,
-    sessionStorage: SessionStorage
+    private val sessionStorage: SessionStorage
 ): ViewModel() {
 
     private var hasLoadedInitialData = false
@@ -75,7 +76,8 @@ class ChatDetailViewModel(
     ) { currentState, chatInfo, authInfo ->
         if (authInfo == null) return@combine ChatDetailState()
         currentState.copy(
-            chatUi = chatInfo.chat.toUi(authInfo.user.id)
+            chatUi = chatInfo.chat.toUi(authInfo.user.id),
+            messages = chatInfo.messages.map { it.toUi(authInfo.user.id) }
         )
     }
 
@@ -108,10 +110,20 @@ class ChatDetailViewModel(
             ChatDetailAction.OnDismissMessageMenu -> TODO()
             ChatDetailAction.OnLeaveChatClick -> onLeaveChatClick()
             is ChatDetailAction.OnMessageLongClick -> TODO()
-            is ChatDetailAction.OnRetryClick -> TODO()
+            is ChatDetailAction.OnRetryClick -> retryMessage(action.message)
             ChatDetailAction.OnScrollToTop -> TODO()
             ChatDetailAction.OnSendMessageClick -> sendMessage()
             else -> Unit
+        }
+    }
+
+    private fun retryMessage(message: MessageUi.LocalUserMessage) {
+        viewModelScope.launch {
+            messageRepository
+                .retryMessage(message.id)
+                .onFailure { error ->
+                    eventChannel.send(ChatDetailEvent.OnError(error.toUiText()))
+                }
         }
     }
 

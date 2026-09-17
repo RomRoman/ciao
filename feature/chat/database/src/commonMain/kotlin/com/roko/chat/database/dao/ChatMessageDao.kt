@@ -7,7 +7,7 @@ import androidx.room.Upsert
 import com.roko.chat.database.entities.ChatMessageEntity
 import com.roko.chat.database.entities.MessageWithSender
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 
 
 @Dao
@@ -57,7 +57,7 @@ interface ChatMessageDao {
         val localMessages = getMessagesByChatIdWithLimit(
             chatId = chatId,
             limit = pageSize
-        ).first()
+        ).firstOrNull() ?: emptyList()
 
         upsertMessages(serverMessages)
         if (!shouldSync) return

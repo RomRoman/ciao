@@ -66,6 +66,34 @@ class OfflineFirstMessageRepository (
         }
     }
 
+    override suspend fun retryMessage(messageId: String): EmptyResult<DataError> {
+        return safeDatabaseUpdate {
+            val message = database.chatMessageDao.getMessageById(messageId)
+                ?: return Result.Failure(DataError.Local.NOT_FOUND)
+
+            updateMessageDeliveryStatus(
+                messageId = message.messageId,
+                status = ChatMessageDeliveryStatus.SENDING
+            )
+
+            val outgoingNewMessage = OutgoingWebSocketDto.NewMessage(
+                chatId = message.chatId,
+                messageId = message.messageId,
+                content = message.content
+            )
+            return webSocketConnector
+                .sendMessage(outgoingNewMessage.toJsonPayload())
+                .onFailure {
+                    applicationScope.launch {
+                        updateMessageDeliveryStatus(
+                            messageId = message.messageId,
+                            status = ChatMessageDeliveryStatus.FAILED
+                        )
+                    }.join()
+                }
+        }
+    }
+
     override suspend fun updateMessageDeliveryStatus(
         messageId: String,
         status: ChatMessageDeliveryStatus
