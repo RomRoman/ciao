@@ -2,9 +2,12 @@ package com.roko.chat.presentation.util
 
 import ciao.feature.chat.presentation.generated.resources.Res
 import ciao.feature.chat.presentation.generated.resources.today
+import ciao.feature.chat.presentation.generated.resources.today_x
 import ciao.feature.chat.presentation.generated.resources.yesterday
+import ciao.feature.chat.presentation.generated.resources.yesterday_x
 import com.roko.core.presentation.util.UiText
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
@@ -46,9 +49,33 @@ object DateUtils {
         )
 
         return when(messageDateTime.date) {
-            todayDate -> UiText.Resource(Res.string.today, arrayOf(formattedTime))
-            yesterdayDate -> UiText.Resource(Res.string.yesterday, arrayOf(formattedTime))
+            todayDate -> UiText.Resource(Res.string.today_x, arrayOf(formattedTime))
+            yesterdayDate -> UiText.Resource(Res.string.yesterday_x, arrayOf(formattedTime))
             else -> UiText.DynamicString(formattedDatetime)
         }
     }
+
+    fun formatDateSeparator(date: LocalDate, clock: Clock = Clock.System): UiText {
+        val timeZone = TimeZone.currentSystemDefault()
+        val today = clock.now().toLocalDateTime(timeZone).date
+        val yesterday = today.minus(1, DateTimeUnit.DAY)
+
+        return when(date) {
+            today -> UiText.Resource(Res.string.today)
+            yesterday -> UiText.Resource(Res.string.yesterday)
+            else -> {
+                val formatted = date.format(
+                    LocalDate.Format {
+                        day()
+                        char('/')
+                        monthNumber()
+                        char('/')
+                        year()
+                    }
+                )
+                UiText.DynamicString(formatted)
+            }
+        }
+    }
+
 }
