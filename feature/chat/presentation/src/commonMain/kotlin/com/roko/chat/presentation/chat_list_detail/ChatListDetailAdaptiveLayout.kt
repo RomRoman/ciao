@@ -22,6 +22,7 @@ import com.roko.chat.presentation.chat_detail.ChatDetailRoot
 import com.roko.chat.presentation.chat_list.ChatListRoot
 import com.roko.chat.presentation.create_chat.CreateChatRoot
 import com.roko.chat.presentation.manage_chat.ManageChatRoot
+import com.roko.chat.presentation.profile.ProfileRoot
 import com.roko.core.presentation.util.DialogSheetScopedViewModel
 import com.roko.designsystem.theme.extended
 import kotlinx.coroutines.launch
@@ -127,6 +128,16 @@ fun ChatListDetailsAdaptiveLayout(
             onMembersAdded = {
                 chatListDetailViewModel.onAction(ChatListDetailAction.OnDismissCurrentDialog)
             },
+            onDismiss = {
+                chatListDetailViewModel.onAction(ChatListDetailAction.OnDismissCurrentDialog)
+            }
+        )
+    }
+
+    DialogSheetScopedViewModel(
+        visible = sharedState.dialogState is DialogState.Profile
+    ) {
+        ProfileRoot(
             onDismiss = {
                 chatListDetailViewModel.onAction(ChatListDetailAction.OnDismissCurrentDialog)
             }

@@ -2,6 +2,8 @@
 
 package com.roko.designsystem.components.dialogs
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -24,6 +26,8 @@ fun CiaoDialogContent(
     ) {
         Surface(
             modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 540.dp)
                 .clip(RoundedCornerShape(16.dp)),
             color = MaterialTheme.colorScheme.surface
         ) {
