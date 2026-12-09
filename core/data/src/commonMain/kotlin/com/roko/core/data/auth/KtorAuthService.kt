@@ -1,6 +1,7 @@
 package com.roko.core.data.auth
 
 import com.roko.core.data.dto.AuthInfoSerializable
+import com.roko.core.data.dto.requests.ChangePasswordRequest
 import com.roko.core.data.dto.requests.EmailRequest
 import com.roko.core.data.dto.requests.LoginRequest
 import com.roko.core.data.dto.requests.ResetPasswordRequest
@@ -80,6 +81,19 @@ class KtorAuthService(
             body = ResetPasswordRequest(
                 newPassword = newPassword,
                 token = token
+            )
+        )
+    }
+
+    override suspend fun changePassword(
+        currentPassword: String,
+        newPassword: String
+    ): EmptyResult<DataError.Remote> {
+        return httpClient.post(
+            route = "/auth/change-password",
+            body = ChangePasswordRequest(
+                newPassword = newPassword,
+                oldPassword = currentPassword
             )
         )
     }

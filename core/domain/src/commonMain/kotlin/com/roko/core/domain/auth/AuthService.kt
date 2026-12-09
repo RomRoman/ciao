@@ -34,4 +34,9 @@ interface AuthService {
         token: String
     ): EmptyResult<DataError.Remote>
 
+    suspend fun changePassword(
+        currentPassword: String,
+        newPassword: String
+    ): EmptyResult<DataError.Remote>
+
 }
