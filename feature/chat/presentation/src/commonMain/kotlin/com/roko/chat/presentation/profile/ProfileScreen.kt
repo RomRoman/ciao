@@ -51,6 +51,7 @@ import ciao.feature.chat.presentation.generated.resources.save
 import ciao.feature.chat.presentation.generated.resources.upload_image
 import com.roko.chat.presentation.profile.components.ProfileHeaderSection
 import com.roko.chat.presentation.profile.components.ProfileSectionLayout
+import com.roko.chat.presentation.profile.mediapicker.rememberImagePickerLauncher
 import com.roko.core.presentation.util.DeviceConfiguration
 import com.roko.core.presentation.util.clearFocusOnTap
 import com.roko.core.presentation.util.currentDeviceConfiguration
@@ -78,6 +79,13 @@ fun ProfileRoot(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    val launcher = rememberImagePickerLauncher { pickedImageData ->
+        viewModel.onAction(ProfileAction.OnPictureSelected(
+            bytes = pickedImageData.bytes,
+            mimeType = pickedImageData.mimeType
+        ))
+    }
+
     CiaoAdaptiveDialogSheetLayout(
         onDismiss = onDismiss
     ) {
@@ -89,6 +97,9 @@ fun ProfileRoot(
             onAction = { action ->
                 when(action) {
                     is ProfileAction.OnDismiss -> onDismiss()
+                    is ProfileAction.OnUploadPictureClick -> {
+                        launcher.launch()
+                    }
                     else -> Unit
                 }
                 viewModel.onAction(action)
