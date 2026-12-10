@@ -8,7 +8,9 @@ import androidx.lifecycle.viewModelScope
 import ciao.feature.chat.presentation.generated.resources.Res
 import ciao.feature.chat.presentation.generated.resources.error_current_password_equal_to_new_one
 import ciao.feature.chat.presentation.generated.resources.error_current_password_incorrect
+import com.roko.chat.domain.prticipant.ChatParticipantRepository
 import com.roko.core.domain.auth.AuthService
+import com.roko.core.domain.auth.SessionStorage
 import com.roko.core.domain.util.DataError
 import com.roko.core.domain.util.onFailure
 import com.roko.core.domain.util.onSuccess
@@ -27,16 +29,30 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class ProfileViewModel(
-    private val authService: AuthService
+    private val authService: AuthService,
+    private val chatParticipantRepository: ChatParticipantRepository,
+    private val sessionStorage: SessionStorage
 ) : ViewModel() {
 
     private var hasLoadedInitialData = false
 
     private val _state = MutableStateFlow(ProfileState())
-    val state = _state
+    val state = combine(
+        _state,
+        sessionStorage.observeAuthInfo()
+    ) { currentState, authInfo ->
+        if (authInfo != null) {
+            emailTextFieldState = TextFieldState(initialText = authInfo.user.email)
+            currentState.copy(
+                username = authInfo.user.username,
+                profilePictureUrl = authInfo.user.profilePictureUrl
+            )
+        } else currentState
+    }
         .onStart {
             if (!hasLoadedInitialData) {
                 observeCanChangePassword()
+                fetchLocalParticipantDetails()
                 hasLoadedInitialData = true
             }
         }
@@ -46,7 +62,7 @@ class ProfileViewModel(
             initialValue = ProfileState()
         )
 
-    val emailTextFieldState = TextFieldState()
+    var emailTextFieldState = TextFieldState()
     val currentPasswordTextFieldState = TextFieldState()
     val newPasswordTextFieldState = TextFieldState()
 
@@ -54,6 +70,12 @@ class ProfileViewModel(
         when (action) {
             ProfileAction.OnChangePasswordClick -> changePassword()
             else -> Unit
+        }
+    }
+
+    private fun fetchLocalParticipantDetails() {
+        viewModelScope.launch {
+            chatParticipantRepository.fetchLocalParticipant()
         }
     }
 

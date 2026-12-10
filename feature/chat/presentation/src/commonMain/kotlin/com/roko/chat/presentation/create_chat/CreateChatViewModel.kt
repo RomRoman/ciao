@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ciao.feature.chat.presentation.generated.resources.Res
 import ciao.feature.chat.presentation.generated.resources.error_participant_not_found
-import com.roko.chat.domain.chat.ChatParticipantService
+import com.roko.chat.domain.prticipant.ChatParticipantService
 import com.roko.chat.domain.chat.ChatRepository
 import com.roko.chat.presentation.manage_chat.ManageChatAction
 import com.roko.chat.presentation.manage_chat.ManageChatState
