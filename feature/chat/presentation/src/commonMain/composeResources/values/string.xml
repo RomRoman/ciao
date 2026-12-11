@@ -55,5 +55,6 @@
     <string name="password_change_successful">Password has been changed</string>
     <string name="error_current_password_incorrect">Entered current password is incorrect</string>
     <string name="error_current_password_equal_to_new_one">Your new password can't be equal to new one</string>
+    <string name="error_image_upload_has_unsupported_type">Chosen image has unsupported type</string>
 
 </resources>

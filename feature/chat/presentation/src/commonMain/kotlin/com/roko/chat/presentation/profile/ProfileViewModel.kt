@@ -8,6 +8,8 @@ import androidx.lifecycle.viewModelScope
 import ciao.feature.chat.presentation.generated.resources.Res
 import ciao.feature.chat.presentation.generated.resources.error_current_password_equal_to_new_one
 import ciao.feature.chat.presentation.generated.resources.error_current_password_incorrect
+import ciao.feature.chat.presentation.generated.resources.error_image_upload_has_unsupported_type
+import ciao.feature.chat.presentation.generated.resources.error_participant_not_found
 import com.roko.chat.domain.prticipant.ChatParticipantRepository
 import com.roko.core.domain.auth.AuthService
 import com.roko.core.domain.auth.SessionStorage
@@ -69,7 +71,45 @@ class ProfileViewModel(
     fun onAction(action: ProfileAction) {
         when (action) {
             ProfileAction.OnChangePasswordClick -> changePassword()
+            is ProfileAction.OnPictureSelected -> uploadProfilePicture(action.bytes, action.mimeType)
             else -> Unit
+        }
+    }
+
+    private fun uploadProfilePicture(imageBytes: ByteArray, mimeType: String?) {
+        if (state.value.isUploadingImage) {
+            return
+        }
+
+        if (mimeType == null) {
+            _state.update { it.copy(
+                imageError = UiText.Resource(Res.string.error_image_upload_has_unsupported_type)
+            ) }
+            return
+        }
+
+        _state.update { it.copy(
+            isUploadingImage = true,
+            imageError = null
+        ) }
+
+        viewModelScope.launch {
+            chatParticipantRepository
+                .uploadProfilePicture(
+                    imageBytes = imageBytes,
+                    mimeType = mimeType
+                )
+                .onSuccess {
+                    _state.update { it.copy(
+                        isUploadingImage = false,
+                    ) }
+                }
+                .onFailure { error ->
+                    _state.update { it.copy(
+                        imageError = error.toUiText(),
+                        isUploadingImage = false,
+                    ) }
+                }
         }
     }
 
