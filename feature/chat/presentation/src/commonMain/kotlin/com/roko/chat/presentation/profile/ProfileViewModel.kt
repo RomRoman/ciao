@@ -9,7 +9,6 @@ import ciao.feature.chat.presentation.generated.resources.Res
 import ciao.feature.chat.presentation.generated.resources.error_current_password_equal_to_new_one
 import ciao.feature.chat.presentation.generated.resources.error_current_password_incorrect
 import ciao.feature.chat.presentation.generated.resources.error_image_upload_has_unsupported_type
-import ciao.feature.chat.presentation.generated.resources.error_participant_not_found
 import com.roko.chat.domain.prticipant.ChatParticipantRepository
 import com.roko.core.domain.auth.AuthService
 import com.roko.core.domain.auth.SessionStorage
@@ -71,9 +70,55 @@ class ProfileViewModel(
     fun onAction(action: ProfileAction) {
         when (action) {
             ProfileAction.OnChangePasswordClick -> changePassword()
+            ProfileAction.OnDeletePictureClick -> showDeleteConfirmation()
+            ProfileAction.OnConfirmDeleteClick -> deleteProfilePicture()
+            ProfileAction.OnDismissDeleteConfirmationDialogClick -> dismissDeleteConfirmation()
             is ProfileAction.OnPictureSelected -> uploadProfilePicture(action.bytes, action.mimeType)
             else -> Unit
         }
+    }
+
+    private fun dismissDeleteConfirmation() {
+        _state.update { it.copy(
+            showDeleteConfirmationDialog = false
+        ) }
+    }
+
+    private fun showDeleteConfirmation() {
+        _state.update { it.copy(
+            showDeleteConfirmationDialog = true
+        ) }
+    }
+
+    private fun deleteProfilePicture() {
+        if (state.value.isDeletingImage && state.value.profilePictureUrl == null) {
+            return
+        }
+
+        _state.update { it.copy(
+            isDeletingImage = true,
+            imageError = null
+        ) }
+
+        viewModelScope.launch {
+            chatParticipantRepository
+                .deleteProfilePicture()
+                .onSuccess {
+                    _state.update { it.copy(
+                        isDeletingImage = false,
+                        showDeleteConfirmationDialog = false
+                    ) }
+                }
+                .onFailure { error ->
+                    _state.update { it.copy(
+                        imageError = error.toUiText(),
+                        isDeletingImage = false,
+                        showDeleteConfirmationDialog = false
+                    ) }
+                }
+        }
+
+
     }
 
     private fun uploadProfilePicture(imageBytes: ByteArray, mimeType: String?) {

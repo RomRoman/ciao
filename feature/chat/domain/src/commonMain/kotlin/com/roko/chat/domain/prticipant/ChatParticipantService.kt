@@ -27,4 +27,6 @@ interface ChatParticipantService {
         publicUrl: String
     ): EmptyResult<DataError.Remote>
 
+    suspend fun deleteProfileImage(): EmptyResult<DataError.Remote>
+
 }

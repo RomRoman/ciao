@@ -3,7 +3,6 @@ package com.roko.chat.data.participant
 import com.roko.chat.domain.models.ChatParticipant
 import com.roko.chat.domain.prticipant.ChatParticipantRepository
 import com.roko.chat.domain.prticipant.ChatParticipantService
-import com.roko.core.domain.auth.AuthInfo
 import com.roko.core.domain.auth.SessionStorage
 import com.roko.core.domain.util.DataError
 import com.roko.core.domain.util.EmptyResult
@@ -63,6 +62,21 @@ class OfflineFirstChatParticipantRepository(
                     currentAuthInfo?.copy(
                         user = currentAuthInfo.user.copy(
                             profilePictureUrl = uploadUrls.publicUrl
+                        )
+                    )
+                )
+            }
+    }
+
+    override suspend fun deleteProfilePicture(): EmptyResult<DataError.Remote> {
+        return chatParticipantService
+            .deleteProfileImage()
+            .onSuccess {
+                val currentAuthInfo = sessionStorage.observeAuthInfo().first()
+                sessionStorage.set(
+                    currentAuthInfo?.copy(
+                        user = currentAuthInfo.user.copy(
+                            profilePictureUrl = null
                         )
                     )
                 )

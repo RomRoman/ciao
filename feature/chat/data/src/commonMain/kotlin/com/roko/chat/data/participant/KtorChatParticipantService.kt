@@ -4,13 +4,12 @@ import com.roko.chat.data.dto.ChatParticipantDto
 import com.roko.chat.data.dto.request.ConfirmProfilePictureRequest
 import com.roko.chat.data.dto.response.ProfilePictureUploadUrlsResponse
 import com.roko.chat.data.mappers.toDomain
-import com.roko.chat.domain.prticipant.ChatParticipantService
 import com.roko.chat.domain.models.ChatParticipant
 import com.roko.chat.domain.models.ProfilePictureUploadUrls
-import com.roko.core.data.networking.constructRoute
+import com.roko.chat.domain.prticipant.ChatParticipantService
+import com.roko.core.data.networking.delete
 import com.roko.core.data.networking.get
 import com.roko.core.data.networking.post
-import com.roko.core.data.networking.put
 import com.roko.core.data.networking.safeCall
 import com.roko.core.domain.util.DataError
 import com.roko.core.domain.util.EmptyResult
@@ -18,13 +17,9 @@ import com.roko.core.domain.util.Result
 import com.roko.core.domain.util.map
 import io.ktor.client.HttpClient
 import io.ktor.client.request.header
-import io.ktor.client.request.parameter
-import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.request.url
-import kotlin.collections.component1
-import kotlin.collections.component2
 
 class KtorChatParticipantService(
     private val httpClient: HttpClient
@@ -75,6 +70,12 @@ class KtorChatParticipantService(
         return httpClient.post<ConfirmProfilePictureRequest, Unit>(
             route = "/participants/confirm-profile-picture",
             body = ConfirmProfilePictureRequest(publicUrl)
+        )
+    }
+
+    override suspend fun deleteProfileImage(): EmptyResult<DataError.Remote> {
+        return httpClient.delete(
+            route = "/participants/profile-picture"
         )
     }
 }
