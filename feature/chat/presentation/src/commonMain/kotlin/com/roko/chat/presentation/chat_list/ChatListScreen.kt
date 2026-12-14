@@ -37,6 +37,8 @@ import ciao.feature.chat.presentation.generated.resources.no_chats_subtitle
 import com.roko.chat.presentation.chat_list.components.ChatListHeader
 import com.roko.chat.presentation.chat_list.components.ChatListItemUi
 import com.roko.chat.presentation.components.EmptyListSection
+import com.roko.core.presentation.permissions.Permission
+import com.roko.core.presentation.permissions.rememberPermissionController
 import com.roko.designsystem.components.brand.CiaoHorizontalDivider
 import com.roko.designsystem.components.buttons.CiaoFloatingActionButton
 import com.roko.designsystem.components.dialogs.DestructiveConfirmationDialog
@@ -84,6 +86,12 @@ fun ChatListScreen(
     onAction: (ChatListAction) -> Unit,
     snackbarHostState: SnackbarHostState
 ) {
+
+    val permissionController = rememberPermissionController()
+    LaunchedEffect(true) {
+        permissionController.requestPermission(Permission.NOTIFICATIONS)
+    }
+
     Scaffold(
         modifier = Modifier
             .fillMaxSize(),
