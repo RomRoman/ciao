@@ -25,8 +25,6 @@ fun App(
 
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    DeepLinkListener(navController)
-
     LaunchedEffect(state.isCheckingAuth) {
         if (!state.isCheckingAuth) {
             onAuthenticationChecked()
@@ -55,6 +53,7 @@ fun App(
                     AuthGraphRoutes.Graph
                 }
             )
+            DeepLinkListener(navController)
         }
     }
 }

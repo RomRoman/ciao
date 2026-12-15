@@ -2,6 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.convention.cmp.application)
+    alias(libs.plugins.google.services)
 }
 
 kotlin {

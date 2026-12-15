@@ -9,6 +9,7 @@ import com.roko.chat.data.message.KtorChatMessageService
 import com.roko.chat.data.message.OfflineFirstMessageRepository
 import com.roko.chat.data.network.ConnectionRetryHandler
 import com.roko.chat.data.network.KtorWebSocketConnector
+import com.roko.chat.data.notifications.KtorDeviceTokenService
 import com.roko.chat.data.participant.OfflineFirstChatParticipantRepository
 import com.roko.chat.database.CiaoChatDatabase
 import com.roko.chat.database.DatabaseFactory
@@ -18,6 +19,7 @@ import com.roko.chat.domain.chat.ChatRepository
 import com.roko.chat.domain.chat.ChatService
 import com.roko.chat.domain.message.ChatMessageService
 import com.roko.chat.domain.message.MessageRepository
+import com.roko.chat.domain.notifications.DeviceTokenService
 import com.roko.chat.domain.prticipant.ChatParticipantRepository
 import kotlinx.serialization.json.Json
 import org.koin.core.module.Module
@@ -36,6 +38,7 @@ val chatDataModule = module {
     singleOf(::OfflineFirstMessageRepository) bind MessageRepository::class
     singleOf(::WebSocketChatConnectionClient) bind ChatConnectionClient::class
     singleOf(::KtorChatMessageService) bind ChatMessageService::class
+    singleOf(::KtorDeviceTokenService) bind DeviceTokenService::class
     singleOf(::OfflineFirstChatParticipantRepository) bind ChatParticipantRepository::class
     singleOf(::ConnectionRetryHandler)
     singleOf(::KtorWebSocketConnector)
