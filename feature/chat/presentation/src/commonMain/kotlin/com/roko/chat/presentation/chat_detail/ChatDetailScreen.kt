@@ -105,6 +105,14 @@ fun ChatDetailRoot(
         viewModel.onAction(ChatDetailAction.OnSelectedChat(chatId))
     }
 
+    // help to remove the messages overlapping bug
+    // when switching between different chats on the tablet
+    LaunchedEffect(chatId, state.messages) {
+        if (state.messages.isNotEmpty()) {
+            messageListState.scrollToItem(0)
+        }
+    }
+
 
     BackHandler(
         enabled = !isDetailPresent

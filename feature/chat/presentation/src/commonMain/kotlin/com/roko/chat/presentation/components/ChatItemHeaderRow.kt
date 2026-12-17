@@ -14,6 +14,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ciao.feature.chat.presentation.generated.resources.Res
 import ciao.feature.chat.presentation.generated.resources.group_chat
+import ciao.feature.chat.presentation.generated.resources.only_you
 import com.roko.chat.presentation.models.ChatUi
 import com.roko.designsystem.components.avatar.CiaoStackedAvatars
 import com.roko.designsystem.theme.extended
@@ -31,9 +32,11 @@ fun ChatItemHeaderRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        CiaoStackedAvatars(
-            avatars = chat.otherParticipants
-        )
+        if(chat.otherParticipants.isNotEmpty()) {
+            CiaoStackedAvatars(
+                avatars = chat.otherParticipants
+            )
+        }
         Column(
             modifier = Modifier
                 .weight(1f),
@@ -41,7 +44,8 @@ fun ChatItemHeaderRow(
         ) {
             Text(
                 text = if (chat.otherParticipants.size == 1) {
-                    chat.otherParticipants.first().username
+                    chat.otherParticipants.firstOrNull()?.username
+                        ?: stringResource(Res.string.only_you)
                 } else {
                     stringResource(Res.string.group_chat)
                 },
