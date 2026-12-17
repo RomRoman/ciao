@@ -3,22 +3,37 @@ package com.roko.chat.presentation.chat_list
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.roko.chat.domain.chat.ChatRepository
+import com.roko.chat.domain.notifications.DeviceTokenService
 import com.roko.chat.presentation.mappers.toUi
+import com.roko.core.domain.auth.AuthService
 import com.roko.core.domain.auth.SessionStorage
+import com.roko.core.domain.util.onFailure
+import com.roko.core.domain.util.onSuccess
+import com.roko.core.presentation.util.toUiText
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class ChatListViewModel(
     private val repository: ChatRepository,
-    sessionStorage: SessionStorage
+    private val sessionStorage: SessionStorage,
+    private val deviceTokenService: DeviceTokenService,
+    private val authService: AuthService
 ) : ViewModel() {
 
     private var hasLoadedInitialData = false
+
+    private val eventChannel = Channel<ChatListEvent>()
+    val events = eventChannel.receiveAsFlow()
 
     private val _state = MutableStateFlow(ChatListState())
     val state = combine(
@@ -54,9 +69,14 @@ class ChatListViewModel(
                     isUserMenuOpen = true
                 ) }
             }
-
+            ChatListAction.OnLogoutClick -> showLogoutConfirmation()
+            ChatListAction.OnConfirmLogout -> logout()
+            ChatListAction.OnDismissLogoutDialog -> {
+                _state.update { it.copy(
+                    showLogoutConfirmation = false
+                ) }
+            }
             ChatListAction.OnProfileSettingsClick,
-            ChatListAction.OnLogoutClick,
             ChatListAction.OnDismissUserMenu -> {
                 _state.update { it.copy(
                     isUserMenuOpen = false
@@ -64,6 +84,44 @@ class ChatListViewModel(
             }
             else -> Unit
         }
+    }
+
+    private fun logout() {
+        _state.update { it.copy(
+            showLogoutConfirmation = false
+        ) }
+        viewModelScope.launch {
+            // Add delay to give UI time to hide logout confirmation dialog
+            // before the navigation transition is done
+            delay(150)
+            val authInfo = sessionStorage.observeAuthInfo().first()
+            val refreshToken = authInfo?.refreshToken ?: return@launch
+
+            deviceTokenService
+                .unregisterToken(refreshToken)
+                .onSuccess {
+                    authService
+                        .logout(refreshToken)
+                        .onSuccess {
+                            sessionStorage.set(null)
+                            repository.deleteAllChats()
+                            eventChannel.send(ChatListEvent.OnLogoutSuccess)
+                        }
+                        .onFailure { error ->
+                            eventChannel.send(ChatListEvent.OnLogoutError(error.toUiText()))
+                        }
+                }
+                .onFailure { error ->
+                    eventChannel.send(ChatListEvent.OnLogoutError(error.toUiText()))
+                }
+        }
+    }
+
+    private fun showLogoutConfirmation() {
+        _state.update { it.copy(
+            isUserMenuOpen = false,
+            showLogoutConfirmation = true
+        ) }
     }
 
     private fun loadChats() {
