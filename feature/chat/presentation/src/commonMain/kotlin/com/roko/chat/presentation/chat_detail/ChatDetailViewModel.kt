@@ -308,6 +308,8 @@ class ChatDetailViewModel(
                         dateBannerState = BannerState()
                     ) }
 
+                    eventChannel.send(ChatDetailEvent.OnChatLeft)
+
                 }
                 .onFailure { error ->
                     eventChannel.send(

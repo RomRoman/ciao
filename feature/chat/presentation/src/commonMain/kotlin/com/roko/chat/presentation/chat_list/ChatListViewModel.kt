@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.roko.chat.domain.chat.ChatRepository
 import com.roko.chat.domain.notifications.DeviceTokenService
+import com.roko.chat.domain.prticipant.ChatParticipantRepository
 import com.roko.chat.presentation.mappers.toUi
 import com.roko.core.domain.auth.AuthService
 import com.roko.core.domain.auth.SessionStorage
@@ -27,7 +28,8 @@ class ChatListViewModel(
     private val repository: ChatRepository,
     private val sessionStorage: SessionStorage,
     private val deviceTokenService: DeviceTokenService,
-    private val authService: AuthService
+    private val authService: AuthService,
+    private val chatParticipantRepository: ChatParticipantRepository
 ) : ViewModel() {
 
     private var hasLoadedInitialData = false
@@ -50,6 +52,7 @@ class ChatListViewModel(
         .onStart {
             if (!hasLoadedInitialData) {
                 loadChats()
+                fetchLocalUserProfile()
                 hasLoadedInitialData = true
             }
         }
@@ -83,6 +86,12 @@ class ChatListViewModel(
                 ) }
             }
             else -> Unit
+        }
+    }
+
+    private fun fetchLocalUserProfile() {
+        viewModelScope.launch {
+            chatParticipantRepository.fetchLocalParticipant()
         }
     }
 
